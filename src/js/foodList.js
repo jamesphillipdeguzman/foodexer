@@ -185,7 +185,7 @@ async function loadFoodList(query = "") {
   }
 }
 
-async function openRecipeDetails(foodId) {
+async function openRecipeDetails(foodId, source = "spoonacular") {
   if (recipeController) {
     recipeController.abort();
   }
@@ -196,7 +196,7 @@ async function openRecipeDetails(foodId) {
   try {
     const recipe = isLocalJson
       ? await fetchRecipeData(foodId, recipeController.signal)
-      : await fetchRecipeAPI(foodId, recipeController.signal);
+      : await fetchRecipeAPI(foodId, recipeController.signal, source);
 
     if (!recipe) {
       setStatusMessage("Recipe details were not found.", true);
@@ -282,7 +282,7 @@ async function openRecipeDetails(foodId) {
     setStatusMessage(
       error.message || "Failed to load recipe details.",
       true,
-      () => openRecipeDetails(foodId)
+      () => openRecipeDetails(foodId, source)
     );
   }
 }
@@ -309,7 +309,7 @@ foodContainer?.addEventListener("click", (event) => {
   const foodId = trigger.getAttribute("data-food-id");
   if (foodId) {
     lastFocusedEl = trigger;
-    openRecipeDetails(foodId);
+    openRecipeDetails(foodId, trigger.getAttribute("data-food-source") || "spoonacular");
   }
 });
 
