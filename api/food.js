@@ -196,9 +196,82 @@ async function fetchSingleById(id, sql) {
   return null;
 }
 
+async function tryRapidApiFood(query, limit) {
+  const apiKey = process.env.FOODEXER_API_KEY;
+  if (!apiKey) {
+    return { ok: false, reason: "RapidAPI key not configured on server." };
+  }
+  const params = new URLSearchParams({
+    query,
+    addRecipeNutrition: "true",
+    instructionsRequired: "true",
+    offset: "0",
+    number: String(limit),
+  });
+  try {
+    const res = await fetch(
+      `https://spoonacular-recipe-food-nutrition-v1.p.rapidapi.com/recipes/complexSearch?${params.toString()}`,
+      {
+        headers: {
+          "x-rapidapi-key": apiKey,
+          "x-rapidapi-host": "spoonacular-recipe-food-nutrition-v1.p.rapidapi.com",
+        },
+        signal: AbortSignal.timeout(7000),
+      }
+    );
+    if (!res.ok) {
+      return { ok: false, reason: `RapidAPI returned HTTP ${res.status}.` };
+    }
+    const payload = await res.json();
+    const rawList = Array.isArray(payload?.results) ? payload.results : [];
+    const results = rawList
+      .map((item) => {
+        if (!item?.id || !item?.title) return null;
+        const nutrients = item.nutrition?.nutrients || [];
+        const getN = (names) => {
+          const m = nutrients.find((n) =>
+            names.includes(String(n?.name || "").toLowerCase())
+          );
+          return m ? roundOrNull(m.amount) : null;
+        };
+        return {
+          id: String(item.id),
+          title: String(item.title).trim(),
+          image: sanitizeHttpsUrl(item.image),
+          calories: getN(["calories", "energy"]),
+          protein: getN(["protein"]),
+          carbs: getN(["carbohydrates", "carbs"]),
+          fat: getN(["fat"]),
+          servingSize: null,
+          readyInMinutes: roundOrNull(item.readyInMinutes),
+          ingredients: [],
+          instructions: [],
+          sourceUrl: sanitizeHttpsUrl(item.sourceUrl) || null,
+          source: "rapidapi",
+        };
+      })
+      .filter(Boolean);
+    if (results.length === 0) {
+      return { ok: false, reason: "RapidAPI returned no valid results." };
+    }
+    return {
+      ok: true,
+      results,
+      totalResults: payload.totalResults ?? results.length,
+    };
+  } catch {
+    return { ok: false, reason: "RapidAPI request failed or timed out." };
+  }
+}
+
 async function handleGet(req, res) {
   const id = typeof req.query.id === "string" ? req.query.id.trim() : "";
   const sql = getSql();
+  const requestedProvider = String(
+    req.query.provider ?? req.headers?.["x-api-provider"] ?? "neon"
+  )
+    .trim()
+    .toLowerCase();
 
   if (id) {
     try {
@@ -233,6 +306,23 @@ async function handleGet(req, res) {
   const limit = Math.min(Math.max(Number.parseInt(req.query.limit, 10) || 12, 1), 40);
   const offset = Math.max(Number.parseInt(req.query.offset, 10) || 0, 0);
 
+  let fallbackReason = null;
+
+  // Optional RapidAPI provider override (only when explicitly requested)
+  if (requestedProvider === "rapidapi") {
+    const rapid = await tryRapidApiFood(query, limit);
+    if (rapid.ok) {
+      res.setHeader("Cache-Control", "s-maxage=1800, stale-while-revalidate=3600");
+      return res.status(200).json({
+        source: "rapidapi",
+        actualSource: "rapidapi",
+        results: rapid.results,
+        totalResults: rapid.totalResults,
+      });
+    }
+    fallbackReason = "RapidAPI is unavailable. Serving results from Self-Hosted Neon DB.";
+  }
+
   // 1. Search Neon PostgreSQL first
   if (sql) {
     try {
@@ -255,6 +345,8 @@ async function handleGet(req, res) {
         );
         return res.status(200).json({
           source: "neon",
+          actualSource: "neon",
+          ...(fallbackReason ? { fallbackReason } : {}),
           results,
           totalResults: results.length,
         });
@@ -326,6 +418,8 @@ async function handleGet(req, res) {
     res.setHeader("Cache-Control", "s-maxage=3600, stale-while-revalidate=86400");
     return res.status(200).json({
       source: "fallback",
+      actualSource: "fallback",
+      ...(fallbackReason ? { fallbackReason } : {}),
       results,
       totalResults: results.length,
     });

@@ -4,6 +4,8 @@ import { fetchExerciseData, fetchExerciseAPI } from "./exercise.mjs";
 import ExerciseList from "./exerciseTemplate.mjs";
 import { addExerciseLog } from "./dailyLog.mjs";
 import { renderDailySummary } from "./dailySummaryUI.mjs";
+import { getApiProvider } from "./settings.mjs";
+import { showToast } from "./toast.mjs";
 import {
   debounce,
   getSafeImageUrl,
@@ -23,6 +25,19 @@ const fetchExerciseBtn = qs("#fetchExercise");
 const exercisePrompt = qs("#exercisePrompt");
 const searchInput = qs("#exerciseSearchInput");
 const summaryContainer = qs("#daily-summary");
+const sourceBadge = qs("#exerciseSourceBadge");
+
+function updateSourceBadge(actualSource) {
+  if (!sourceBadge) {
+    return;
+  }
+  const effective = actualSource || getApiProvider();
+  const isRapid = effective === "rapidapi";
+  sourceBadge.textContent = isRapid
+    ? "Source: RapidAPI"
+    : "Source: Self-Hosted Neon DB";
+  sourceBadge.dataset.source = isRapid ? "rapidapi" : "neon";
+}
 
 const isLocalJson = getIsLocalJsonFromStorage();
 const exerList = new ExerciseList("exercise", null, exerciseContainer);
@@ -155,6 +170,12 @@ async function loadExercises() {
       ? raw
       : raw?.items || raw?.exercises || raw?.data || [];
     loadedExercises = isLocalJson ? applyTextFilter(baseList, query) : baseList;
+    if (!isLocalJson) {
+      updateSourceBadge(raw?.actualSource || raw?.source);
+      if (raw?.fallbackReason) {
+        showToast(raw.fallbackReason, "warning");
+      }
+    }
     const renderedCount = exerList.renderList(loadedExercises);
 
     setStatusMessage(
@@ -369,5 +390,13 @@ if (searchInput) {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
+  updateSourceBadge();
   renderDailySummary(summaryContainer);
+});
+
+window.addEventListener("foodexer:provider-change", () => {
+  updateSourceBadge();
+  if (bodyPartSelect?.value || searchInput?.value?.trim()) {
+    loadExercises();
+  }
 });

@@ -1,6 +1,7 @@
 // exercise.mjs - Handles local JSON fixtures (dev only) and self-hosted Exercise API requests.
 
 import { getCachedResponse, setCachedResponse } from "./utils.mjs";
+import { getApiProvider } from "./settings.mjs";
 
 const EXERCISE_CACHE_TTL_MS = 10 * 60 * 1000;
 
@@ -30,6 +31,7 @@ export async function fetchExerciseAPI(
   { bodyPart = "", q = "", target = "", equipment = "" } = {},
   signal
 ) {
+  const provider = getApiProvider();
   const normBodyPart = String(bodyPart || "").trim().toLowerCase();
   const normQ = String(q || "").trim().toLowerCase();
   const normTarget = String(target || "").trim().toLowerCase();
@@ -44,14 +46,20 @@ export async function fetchExerciseAPI(
   if (normQ) params.set("q", normQ);
   if (normTarget) params.set("target", normTarget);
   if (normEquip) params.set("equipment", normEquip);
+  if (provider === "rapidapi") params.set("provider", "rapidapi");
 
-  const cacheKey = `exercise_api_${params.toString()}`;
+  const cacheKey = `exercise_api_${provider}_${params.toString()}`;
   const cached = getCachedResponse(cacheKey, EXERCISE_CACHE_TTL_MS);
   if (cached) {
     return cached;
   }
 
-  const response = await fetch(`/api/exercise?${params.toString()}`, { signal });
+  const headers =
+    provider === "rapidapi" ? { "X-Api-Provider": "rapidapi" } : {};
+  const response = await fetch(`/api/exercise?${params.toString()}`, {
+    signal,
+    headers,
+  });
   if (response.status === 429) {
     throw new Error("Rate limit reached. Please wait a moment and try again.");
   }

@@ -91,6 +91,14 @@ export function renderDailySummary(container) {
     container.appendChild(note);
   }
 
+  if (summary.foods.length === 0 && summary.exercises.length === 0) {
+    const emptyNote = document.createElement("p");
+    emptyNote.className = "summary-empty-note";
+    emptyNote.textContent =
+      "No meals or workouts logged yet today. Log a food item or exercise to update your calorie balance.";
+    container.appendChild(emptyNote);
+  }
+
   if (summary.foods.length > 0 || summary.exercises.length > 0) {
     const details = document.createElement("details");
     details.className = "summary-entries";

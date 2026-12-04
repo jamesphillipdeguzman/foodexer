@@ -1,4 +1,7 @@
+import { initSettingsDrawer } from "./settings.mjs";
+
 document.addEventListener("DOMContentLoaded", () => {
+  initSettingsDrawer();
   function hamburgerMenuToggle() {
     const hamburgerBtn = document.querySelector("#menu");
     const navigationList = document.querySelector(".navlinks ul");

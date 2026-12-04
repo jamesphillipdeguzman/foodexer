@@ -4,16 +4,30 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>FoodExer | Home</title>
-  <meta name="description" content="Food and exercise web app">
+  <title>FoodExer | Modern Fitness &amp; Nutrition</title>
+  <meta name="description" content="Self-hosted nutrition discovery, guided exercise demonstrations, and daily calorie tracking">
   <meta name="author" content="James Phillip K. De Guzman">
   <meta property="og:title" content="FoodExer web app">
-  <meta property="og:description" content="Web app for healthy food and simple exercise routines">
+  <meta property="og:description" content="Web app for healthy food and guided exercise routines">
   <meta property="og:image"
     content="https://raw.githubusercontent.com/jamesphillipdeguzman/foodexer/refs/heads/main/src/public/assets/icons/foodexer-logo2.png">
   <meta property="og:url" content="https://foodexer.vercel.app/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="FoodExer">
+
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("foodexer_theme");
+        if (t !== "light" && t !== "dark") {
+          t = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        }
+        document.documentElement.dataset.theme = t;
+      } catch (e) {
+        document.documentElement.dataset.theme = "dark";
+      }
+    })();
+  </script>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -34,7 +48,7 @@
       <div class="logo-container" id="logo-container">
         <div class="logo-image">
           <a href="/index.html" id="home-link" aria-label="FoodExer Home">
-            <img id="logo" src="/assets/icons/foodexer-logo2.webp" alt="FoodExer logo" width="50" height="50">
+            <img id="logo" src="/assets/icons/foodexer-logo2.webp" alt="FoodExer logo" width="44" height="44">
           </a>
           <div class="logo-text"><span class="highlight">FoodExer</span></div>
         </div>
@@ -48,6 +62,7 @@
           <li><a href="/pages/about.html">About</a></li>
           <li><a href="/pages/site.html">Site Map</a></li>
           <li><a href="/pages/attribution.html">Attributions</a></li>
+          <li><button type="button" class="nav-settings-btn" data-open-settings aria-label="Open Settings">Settings</button></li>
         </ul>
         <button id="menu" type="button" aria-label="Toggle navigation menu" aria-controls="primary-nav"
           aria-expanded="false"></button>
@@ -63,67 +78,116 @@
     </div>
   </header>
 
-  <div class="hero-container" id="login">
-    <section class="user-login" id="user">
-      <h1>User Login</h1>
-      <p>Customize your FoodExer profile for a better experience!</p>
-      <form novalidate name="sign-up" class="foodexer-signup">
-        <label for="email" class="email-label">
-          <span class="sr-only">Email address</span>
-          <input type="email" id="email" name="email" required minlength="8" placeholder="Enter your email"
-            autocomplete="email">
-          <span class="error" aria-live="polite"></span>
-        </label>
-        <button id="signup-btn" class="sign-up" type="submit">Sign Up</button>
-      </form>
+  <main class="landing-main">
+    <!-- Hero Section -->
+    <section class="landing-hero" aria-labelledby="hero-heading">
+      <div class="hero-copy">
+        <span class="hero-eyebrow">Nutrition &amp; Fitness Companion</span>
+        <h1 id="hero-heading">Fuel Smarter. Move Stronger. Track Every Day.</h1>
+        <p class="hero-subtitle">
+          FoodExer brings food and macro discovery, guided exercise demonstrations, and daily calorie balance tracking together in one fast, self-hosted workspace.
+        </p>
+
+        <div class="hero-stats" aria-label="Platform highlights">
+          <span class="stat-pill">876 Guided Exercises</span>
+          <span class="stat-pill">Self-Hosted Nutrition Catalog</span>
+          <span class="stat-pill">Daily Macro &amp; Calorie Tracking</span>
+        </div>
+
+        <div class="hero-ctas">
+          <a href="/pages/food.html" class="cta-btn cta-primary">Explore Nutrition &rarr;</a>
+          <a href="/pages/exercise.html" class="cta-btn cta-secondary">Browse Workouts &rarr;</a>
+        </div>
+      </div>
+
+      <!-- Guest Access & Profile Sign-In Card -->
+      <aside class="access-card" id="login" aria-label="Profile access">
+        <div id="user" class="access-panel">
+          <h2>Get Started</h2>
+          <p>Sign in with your email to personalize your session, or jump straight in as a guest.</p>
+
+          <form novalidate name="sign-up" class="foodexer-signup">
+            <label for="email" class="email-label">
+              <span class="sr-only">Email address</span>
+              <input type="email" id="email" name="email" required minlength="8" placeholder="Enter your email"
+                autocomplete="email">
+              <span class="error" aria-live="polite"></span>
+            </label>
+            <button id="signup-btn" class="sign-up" type="submit">Profile Sign-In</button>
+          </form>
+
+          <div class="access-divider"><span>or</span></div>
+          <button type="button" id="guest-btn" class="guest-btn">Continue as Guest</button>
+        </div>
+
+        <div id="welcome-message" class="hide welcome-panel">
+          <h2>Welcome, <span id="user-name"></span>!</h2>
+          <p>Your daily nutrition and workout log is ready below.</p>
+          <div class="welcome-actions">
+            <a href="/pages/food.html" class="cta-mini">Log Food</a>
+            <a href="/pages/exercise.html" class="cta-mini">Log Workout</a>
+            <button type="button" id="switch-profile-btn" class="text-link-btn">Switch profile</button>
+          </div>
+        </div>
+      </aside>
     </section>
 
-    <div id="welcome-message" class="hide">
-      <h1>Welcome, <span id="user-name"></span>!</h1>
-      <p>We're glad to have you here.</p>
-    </div>
+    <!-- Feature Highlights Grid -->
+    <section class="features-section" aria-labelledby="features-heading">
+      <h2 id="features-heading" class="section-heading">Everything You Need in One Place</h2>
+      <div class="features-grid">
+        <article class="feature-card">
+          <div class="feature-icon feature-icon-food">
+            <img src="/assets/icons/food.svg" alt="" width="36" height="36">
+          </div>
+          <h3>Macro &amp; Recipe Discovery</h3>
+          <ul>
+            <li>Search meals, recipes, and packaged foods.</li>
+            <li>Explore full ingredients and preparation steps.</li>
+            <li>View calories, protein, carbohydrates, and fats.</li>
+          </ul>
+          <a href="/pages/food.html" class="feature-link">Open Nutrition &rarr;</a>
+        </article>
 
-    <div class="hero-image">
-      <img src="assets/images/foodexer-banner.webp" alt="FoodExer fitness and nutrition banner" width="400" height="300">
-    </div>
-  </div>
+        <article class="feature-card">
+          <div class="feature-icon feature-icon-exer">
+            <img src="/assets/icons/exercise.svg" alt="" width="36" height="36">
+          </div>
+          <h3>Animated Form-Guided Workouts</h3>
+          <ul>
+            <li>Filter by body part, target muscle, or equipment.</li>
+            <li>View high-resolution two-frame exercise poses.</li>
+            <li>Expand step-by-step instructions on any card.</li>
+          </ul>
+          <a href="/pages/exercise.html" class="feature-link">Open Workouts &rarr;</a>
+        </article>
 
-  <main>
-    <section class="whatwedo">
-      <div class="intro">
-        <h1 class="sticker">Welcome to FoodExer!</h1>
-        <p class="welcome">
-          At FoodExer, we believe in a balanced lifestyle of healthy food
-          and exercise. Whether you're exploring nutritious recipes,
-          tracking your fitness, or staying motivated, FoodExer is here to
-          help.
-        </p>
-        <p class="welcome">
-          Our platform combines the best of both worlds to empower you with
-          the tools and knowledge for healthier choices. From meal ideas to
-          fitness ideas, we’re with you on your wellness journey.
-        </p>
-
-        <img class="hero" src="assets/images/pexels-mastercowley-1153369.webp"
-          alt="Healthy food preparation by Nathan Cowley" height="400" width="800">
-        <p class="welcome">
-          Start exploring and live a healthier, more balanced life today!
-        </p>
+        <article class="feature-card">
+          <div class="feature-icon feature-icon-track" aria-hidden="true">
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 20V10" />
+              <path d="M18 20V4" />
+              <path d="M6 20v-4" />
+            </svg>
+          </div>
+          <h3>Daily Calorie Balance Tracking</h3>
+          <ul>
+            <li>Log foods and workouts by local calendar date.</li>
+            <li>Compare calories consumed vs. calories burned.</li>
+            <li>Review daily macro totals at a glance.</li>
+          </ul>
+          <a href="#daily-summary" class="feature-link">View Today&rsquo;s Snapshot &rarr;</a>
+        </article>
       </div>
     </section>
 
-    <section id="daily-summary" class="daily-summary" aria-label="Daily nutrition and exercise summary"></section>
-
-    <section class="selection-cards" aria-label="Explore categories">
-      <div class="container-card" id="card-container">
-        <a class="food-card" id="card-food" data-category="food" href="/pages/food.html">
-          <h2>Food</h2>
-          <img src="assets/icons/food.svg" alt="" width="120" height="120">
-        </a>
-        <a class="exer-card" id="card-exer" data-category="exercise" href="/pages/exercise.html">
-          <h2>Exercise</h2>
-          <img src="assets/icons/exercise.svg" alt="" width="120" height="120">
-        </a>
+    <!-- Live Daily Snapshot -->
+    <section class="snapshot-section" aria-label="Today's daily snapshot">
+      <div id="daily-summary" class="daily-summary"></div>
+      <div class="snapshot-quick-links">
+        <a href="/pages/food.html" class="cta-mini">+ Add Food Entry</a>
+        <a href="/pages/exercise.html" class="cta-mini">+ Add Exercise Entry</a>
       </div>
     </section>
   </main>

@@ -26,7 +26,12 @@ function localApiDevPlugin() {
     name: "foodexer-local-api",
     configureServer(server) {
       const env = loadEnv("development", process.cwd(), "");
-      for (const key of ["DATABASE_URL", "ADMIN_API_SECRET", "EXERCISE_MEDIA_BASE_URL"]) {
+      for (const key of [
+        "DATABASE_URL",
+        "ADMIN_API_SECRET",
+        "EXERCISE_MEDIA_BASE_URL",
+        "FOODEXER_API_KEY",
+      ]) {
         if (env[key] && !process.env[key]) {
           process.env[key] = env[key];
         }

@@ -139,6 +139,61 @@ async function searchWgerFallback(keyword, limit) {
   }
 }
 
+async function tryRapidApiExercise(bodyPart, q, limit) {
+  const apiKey = process.env.FOODEXER_API_KEY;
+  if (!apiKey) {
+    return { ok: false, reason: "RapidAPI key not configured on server." };
+  }
+  const pathPart = bodyPart
+    ? `/exercises/bodyPart/${encodeURIComponent(bodyPart)}`
+    : `/exercises/name/${encodeURIComponent(q)}`;
+  try {
+    const res = await fetch(
+      `https://exercisedb.p.rapidapi.com${pathPart}?limit=${limit}&offset=0`,
+      {
+        headers: {
+          "x-rapidapi-key": apiKey,
+          "x-rapidapi-host": "exercisedb.p.rapidapi.com",
+        },
+        signal: AbortSignal.timeout(7000),
+      }
+    );
+    if (!res.ok) {
+      return { ok: false, reason: `RapidAPI returned HTTP ${res.status}.` };
+    }
+    const payload = await res.json();
+    if (!Array.isArray(payload) || payload.length === 0) {
+      return { ok: false, reason: "RapidAPI returned no exercises." };
+    }
+    const exercises = payload
+      .map((item) => {
+        if (!item?.id || !item?.name) return null;
+        return {
+          id: String(item.id),
+          slug: slugify(item.id),
+          name: String(item.name).trim(),
+          bodyPart: String(item.bodyPart || "").trim(),
+          target: String(item.target || "").trim(),
+          equipment: String(item.equipment || "").trim(),
+          secondaryMuscles: Array.isArray(item.secondaryMuscles)
+            ? item.secondaryMuscles
+            : [],
+          instructions: Array.isArray(item.instructions)
+            ? item.instructions
+            : [],
+          mediaUrls: item.gifUrl ? [item.gifUrl] : [],
+          gifUrl: item.gifUrl || "",
+        };
+      })
+      .filter(Boolean);
+    return exercises.length > 0
+      ? { ok: true, exercises }
+      : { ok: false, reason: "RapidAPI returned no valid exercises." };
+  } catch {
+    return { ok: false, reason: "RapidAPI request failed or timed out." };
+  }
+}
+
 async function handleGet(req, res) {
   const bodyPart = String(req.query.bodyPart ?? req.query.body_part ?? "")
     .trim()
@@ -148,6 +203,27 @@ async function handleGet(req, res) {
   const q = String(req.query.q ?? req.query.query ?? "").trim().toLowerCase();
   const limit = Math.min(Math.max(Number.parseInt(req.query.limit, 10) || 24, 1), 60);
   const offset = Math.max(Number.parseInt(req.query.offset, 10) || 0, 0);
+  const requestedProvider = String(
+    req.query.provider ?? req.headers?.["x-api-provider"] ?? "neon"
+  )
+    .trim()
+    .toLowerCase();
+
+  let fallbackReason = null;
+
+  if (requestedProvider === "rapidapi" && (bodyPart || q)) {
+    const rapid = await tryRapidApiExercise(bodyPart, q, limit);
+    if (rapid.ok) {
+      res.setHeader("Cache-Control", "s-maxage=900, stale-while-revalidate=1800");
+      return res.status(200).json({
+        source: "rapidapi",
+        actualSource: "rapidapi",
+        exercises: rapid.exercises,
+        total: rapid.exercises.length,
+      });
+    }
+    fallbackReason = "RapidAPI is unavailable. Serving results from Self-Hosted Neon DB.";
+  }
 
   const sql = getSql();
 
@@ -185,6 +261,8 @@ async function handleGet(req, res) {
         );
         return res.status(200).json({
           source: "neon",
+          actualSource: "neon",
+          ...(fallbackReason ? { fallbackReason } : {}),
           exercises,
           total: exercises.length,
         });
@@ -233,6 +311,8 @@ async function handleGet(req, res) {
       );
       return res.status(200).json({
         source: "free-exercise-db",
+        actualSource: "free-exercise-db",
+        ...(fallbackReason ? { fallbackReason } : {}),
         exercises: sliced,
         total: filtered.length,
       });

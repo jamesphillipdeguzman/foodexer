@@ -1,6 +1,7 @@
 // food.mjs - Handles local JSON fixtures and proxied Food API requests with caching & abort support.
 
 import { getCachedResponse, setCachedResponse } from "./utils.mjs";
+import { getApiProvider } from "./settings.mjs";
 
 const FOOD_CACHE_TTL_MS = 5 * 60 * 1000;
 
@@ -37,8 +38,9 @@ export async function fetchFoodData(signal) {
 }
 
 export async function fetchFoodAPI(query = "", signal) {
+  const provider = getApiProvider();
   const normalizedQuery = String(query || "").trim().toLowerCase();
-  const cacheKey = `food_api_${normalizedQuery || "default"}`;
+  const cacheKey = `food_api_${provider}_${normalizedQuery || "default"}`;
   const cached = getCachedResponse(cacheKey, FOOD_CACHE_TTL_MS);
   if (cached) {
     return cached;
@@ -48,11 +50,16 @@ export async function fetchFoodAPI(query = "", signal) {
   if (normalizedQuery) {
     params.set("query", normalizedQuery);
   }
+  if (provider === "rapidapi") {
+    params.set("provider", "rapidapi");
+  }
   const url = params.toString()
     ? `/api/food?${params.toString()}`
     : "/api/food";
 
-  const response = await fetch(url, { signal });
+  const headers =
+    provider === "rapidapi" ? { "X-Api-Provider": "rapidapi" } : {};
+  const response = await fetch(url, { signal, headers });
   if (response.status === 429) {
     throw new Error("Rate limit reached. Please wait a moment and try again.");
   }

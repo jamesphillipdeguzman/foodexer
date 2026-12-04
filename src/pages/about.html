@@ -15,6 +15,20 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="FoodExer">
 
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("foodexer_theme");
+        if (t !== "light" && t !== "dark") {
+          t = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        }
+        document.documentElement.dataset.theme = t;
+      } catch (e) {
+        document.documentElement.dataset.theme = "dark";
+      }
+    })();
+  </script>
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
@@ -48,6 +62,7 @@
           <li><a href="/pages/about.html" aria-current="page">About</a></li>
           <li><a href="/pages/site.html">Site Map</a></li>
           <li><a href="/pages/attribution.html">Attributions</a></li>
+          <li><button type="button" class="nav-settings-btn" data-open-settings aria-label="Open Settings">Settings</button></li>
         </ul>
         <button id="menu" type="button" aria-label="Toggle navigation menu" aria-controls="primary-nav"
           aria-expanded="false"></button>

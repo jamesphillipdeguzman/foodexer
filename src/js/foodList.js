@@ -9,6 +9,8 @@ import {
 import FoodList from "./foodTemplate.mjs";
 import { addFoodLog } from "./dailyLog.mjs";
 import { renderDailySummary } from "./dailySummaryUI.mjs";
+import { getApiProvider } from "./settings.mjs";
+import { showToast } from "./toast.mjs";
 import {
   debounce,
   getSafeImageUrl,
@@ -26,6 +28,19 @@ const foodPrompt = qs("#foodPrompt");
 const fetchFoodBtn = qs("#fetchFood");
 const searchInput = qs("#foodSearchInput");
 const summaryContainer = qs("#daily-summary");
+const sourceBadge = qs("#foodSourceBadge");
+
+function updateSourceBadge(actualSource) {
+  if (!sourceBadge) {
+    return;
+  }
+  const effective = actualSource || getApiProvider();
+  const isRapid = effective === "rapidapi";
+  sourceBadge.textContent = isRapid
+    ? "Source: RapidAPI"
+    : "Source: Self-Hosted Neon DB";
+  sourceBadge.dataset.source = isRapid ? "rapidapi" : "neon";
+}
 
 const isLocalJson = getIsLocalJsonFromStorage();
 const foodList = new FoodList("food", null, foodContainer);
@@ -158,6 +173,10 @@ async function loadFoodList(query = "") {
       items = Array.isArray(apiData)
         ? apiData
         : apiData?.items || apiData?.results || apiData?.data || [];
+      updateSourceBadge(apiData?.actualSource || apiData?.source);
+      if (apiData?.fallbackReason) {
+        showToast(apiData.fallbackReason, "warning");
+      }
     }
 
     if (searchId !== activeSearchId) {
@@ -332,5 +351,13 @@ if (searchInput) {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
+  updateSourceBadge();
   renderDailySummary(summaryContainer);
+});
+
+window.addEventListener("foodexer:provider-change", () => {
+  updateSourceBadge();
+  if (loadedFoodItems.length > 0) {
+    loadFoodList(searchInput?.value || "");
+  }
 });
