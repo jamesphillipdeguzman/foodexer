@@ -154,7 +154,6 @@ async function loadExercises() {
   if (fetchExerciseBtn) {
     fetchExerciseBtn.disabled = true;
   }
-  clearAllFrameAnimations();
   setStatusMessage("Loading exercises...");
   showLoadingSkeletons();
 
@@ -263,13 +262,9 @@ function openExerciseDetails(exerciseId) {
   openModal();
 }
 
-// Two-frame demonstration animation (respects prefers-reduced-motion & touch devices)
-const frameTimers = new WeakMap();
-const activeFrameTimers = new Set();
+// Single authoritative delegated click listener for two-frame exercise animation
+const activeTimers = new WeakMap();
 const preloadedUrls = new Set();
-
-const prefersReducedMotion = () =>
-  window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
 function preloadFrame(url) {
   if (!url || preloadedUrls.has(url)) {
@@ -281,98 +276,58 @@ function preloadFrame(url) {
   preloader.src = url;
 }
 
-function clearAllFrameAnimations() {
-  for (const timer of activeFrameTimers) {
-    clearInterval(timer);
-  }
-  activeFrameTimers.clear();
-}
-
-function stopFrameAnimation(card, resetToStart = true) {
-  const timer = frameTimers.get(card);
-  if (timer) {
-    clearInterval(timer);
-    activeFrameTimers.delete(timer);
-    frameTimers.delete(card);
-  }
-  const img = card.querySelector("img[data-frame-0]");
-  if (resetToStart && img && img.dataset.frame0) {
-    img.src = img.dataset.frame0;
-  }
-}
-
-function startFrameAnimation(card, immediateSwap = false) {
-  const img = card.querySelector("img[data-frame-1]");
-  if (!img || !img.dataset.frame0 || !img.dataset.frame1) {
+exerciseContainer?.addEventListener("click", (e) => {
+  const btn = e.target.closest(".media-toggle-btn");
+  if (!btn) {
     return;
   }
-  preloadFrame(img.dataset.frame1);
-  stopFrameAnimation(card, false);
+  e.preventDefault();
+  e.stopPropagation();
 
-  let showingSecond = immediateSwap;
-  if (immediateSwap) {
-    img.src = img.dataset.frame1;
+  const wrap = btn.closest(".exercise-media-wrap");
+  const img = wrap ? wrap.querySelector("img") : null;
+  if (!img) {
+    return;
   }
+
+  const frame0 =
+    img.dataset.frame0 || img.getAttribute("data-frame-0") || img.src;
+  const frame1 = img.dataset.frame1 || img.getAttribute("data-frame-1");
+  if (!frame1 || frame1 === frame0) {
+    return;
+  }
+
+  const existingTimer = activeTimers.get(btn);
+  if (existingTimer) {
+    clearInterval(existingTimer);
+    activeTimers.delete(btn);
+    img.src = frame0;
+    btn.textContent = "Animate";
+    btn.setAttribute("aria-pressed", "false");
+    return;
+  }
+
+  preloadFrame(frame1);
+  let showingSecond = true;
+  img.src = frame1;
+  btn.textContent = "Stop";
+  btn.setAttribute("aria-pressed", "true");
 
   const timer = setInterval(() => {
-    showingSecond = !showingSecond;
-    img.src = showingSecond ? img.dataset.frame1 : img.dataset.frame0;
-  }, 800);
-  frameTimers.set(card, timer);
-  activeFrameTimers.add(timer);
-}
-
-exerciseContainer?.addEventListener("pointerenter", (event) => {
-  const card = event.target.closest(".exercise-media-wrap");
-  const img = card?.querySelector("img[data-frame-1]");
-  if (!card || !img) {
-    return;
-  }
-  preloadFrame(img.dataset.frame1);
-  if (prefersReducedMotion()) {
-    return;
-  }
-  const toggleBtn = card.querySelector(".media-toggle-btn");
-  if (toggleBtn?.getAttribute("aria-pressed") === "true") {
-    return;
-  }
-  startFrameAnimation(card, false);
-}, true);
-
-exerciseContainer?.addEventListener("pointerleave", (event) => {
-  const card = event.target.closest(".exercise-media-wrap");
-  if (!card) {
-    return;
-  }
-  const toggleBtn = card.querySelector(".media-toggle-btn");
-  if (toggleBtn?.getAttribute("aria-pressed") === "true") {
-    return;
-  }
-  stopFrameAnimation(card, true);
-}, true);
-
-exerciseContainer?.addEventListener("click", async (event) => {
-  const mediaBtn = event.target.closest(".media-toggle-btn");
-  if (mediaBtn) {
-    const wrap = mediaBtn.closest(".exercise-media-wrap");
-    const img = wrap?.querySelector("img");
-    const frame0 = img?.dataset.frame0 || img?.src;
-    const frame1 = img?.dataset.frame1;
-    if (!wrap || !img || !frame1) {
+    if (!document.body.contains(img)) {
+      clearInterval(timer);
+      activeTimers.delete(btn);
       return;
     }
-    preloadFrame(frame1);
-    const isPressed = mediaBtn.getAttribute("aria-pressed") === "true";
-    if (isPressed) {
-      mediaBtn.setAttribute("aria-pressed", "false");
-      mediaBtn.textContent = "Animate";
-      stopFrameAnimation(wrap, true);
-      img.src = frame0;
-    } else {
-      mediaBtn.setAttribute("aria-pressed", "true");
-      mediaBtn.textContent = "Stop";
-      startFrameAnimation(wrap, true);
-    }
+    showingSecond = !showingSecond;
+    img.src = showingSecond ? frame1 : frame0;
+  }, 800);
+
+  activeTimers.set(btn, timer);
+});
+
+exerciseContainer?.addEventListener("click", async (event) => {
+  if (event.target.closest(".media-toggle-btn")) {
     return;
   }
 
