@@ -45,14 +45,21 @@ document.addEventListener("DOMContentLoaded", () => {
     const lastModified = document.querySelector("#lastModified");
 
     if (lastModified) {
-
-      lastModified.innerHTML = `<span class="highlight2">${formattedDateTime}</span>`;
+      lastModified.textContent = "";
+      const span = document.createElement("span");
+      span.className = "highlight2";
+      span.textContent = formattedDateTime;
+      lastModified.appendChild(span);
     }
 
     // If there's another place (e.g., #timestamp) to display the date
     const timestamp = document.querySelector("#timestamp");
     if (timestamp) {
-      timestamp.innerHTML = `<span class="highlight2">${formattedDateTime}</span>`;
+      timestamp.textContent = "";
+      const span = document.createElement("span");
+      span.className = "highlight2";
+      span.textContent = formattedDateTime;
+      timestamp.appendChild(span);
     }
   }
 
@@ -83,10 +90,6 @@ document.addEventListener("DOMContentLoaded", () => {
     const urlParams = new URLSearchParams(window.location.search);
     return urlParams.get("userId"); // Return user ID from query string, if it exists
   }
-
-  // Call the function when the page loads
-  storeAccessInfo();
-  logLastAccess();
 
   // Function to log all access times and user IDs
   function logLastAccess() {

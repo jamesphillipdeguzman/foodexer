@@ -3,8 +3,8 @@
 // Local JSON: 1) fetchExerciseData
 // External API: 1) fetchExerciseAPI
 
-import { activity, fetchedData, myActivity, handleCardClick } from "./app.mjs";
-import { getLocalStorage, setLocalStorage } from "./utils.mjs";
+import { activity, myActivity } from "./app.mjs";
+import { escapeHtml, getLocalStorage, setLocalStorage } from "./utils.mjs";
 
 // Global timeout Id that can be cleared each time
 let timeoutId;
@@ -13,9 +13,8 @@ let timeoutId;
 function showLoadingMessage(message) {
     timeoutId = setTimeout(() => {
         if (myActivity) {
-            myActivity.innerHTML = `Loading ${message}...`;
+            myActivity.textContent = `Loading ${message}...`;
         }
-
     }, 500);
 }
 
@@ -23,20 +22,19 @@ function showLoadingMessage(message) {
 function clearLoadingMessage() {
     clearTimeout(timeoutId);
     if (myActivity) {
-        myActivity.innerHTML = "";
+        myActivity.textContent = "";
     }
 }
 
-export async function fetchExerciseData(bodyPart) {
-    // Clear any existing content if myActivity is available
-    const myActivity = document.getElementById('myActivity');
-    const fetchedData = document.getElementById('fetchedData');
+export async function fetchExerciseData() {
+    const activityEl = document.getElementById("myActivity") || myActivity;
+    const statusEl = document.getElementById("fetchedData");
 
-    if (myActivity) {
-        myActivity.innerHTML = "";
+    if (activityEl) {
+        activityEl.textContent = "";
     }
 
-    showLoadingMessage(activity); // Assuming 'activity' is a defined variable
+    showLoadingMessage(activity);
 
     try {
         const url = "/json/exercise.json";
@@ -56,90 +54,72 @@ export async function fetchExerciseData(bodyPart) {
             // Check if we received the correct structure of exercise data
             if (Array.isArray(exerciseData) && exerciseData.length > 0) {
                 const exerciseList = exerciseData.map(exercise => {
-                    // Ensure that 'secondaryMuscles' is an array before joining
-                    const secondaryMuscles = Array.isArray(exercise.secondaryMuscles) ? exercise.secondaryMuscles.join(', ') : '';
+                    const secondaryMuscles = Array.isArray(exercise.secondaryMuscles)
+                        ? escapeHtml(exercise.secondaryMuscles.join(", "))
+                        : "";
 
-                    // Instructions list
-                    const instructionsList = exercise.instructions.map(instruction => `<li>${instruction}</li>`).join('');
+                    const instructionsList = Array.isArray(exercise.instructions)
+                        ? exercise.instructions
+                              .map((instruction) => `<li>${escapeHtml(instruction)}</li>`)
+                              .join("")
+                        : "";
 
                     return `
                         <div class="exercise-card">
-                            <h3>${exercise.name}</h3>
-                            <img src="${exercise.gifUrl}" alt="${exercise.name}" />
-                            <p><strong>Body Part:</strong> ${exercise.bodyPart}</p>
-                            <p><strong>Equipment:</strong> ${exercise.equipment}</p>
-                            <p><strong>Target Muscles:</strong> ${exercise.target}</p>
+                            <h3>${escapeHtml(exercise.name)}</h3>
+                            <img src="${escapeHtml(exercise.gifUrl)}" alt="${escapeHtml(exercise.name)}" loading="lazy" />
+                            <p><strong>Body Part:</strong> ${escapeHtml(exercise.bodyPart)}</p>
+                            <p><strong>Equipment:</strong> ${escapeHtml(exercise.equipment)}</p>
+                            <p><strong>Target Muscles:</strong> ${escapeHtml(exercise.target)}</p>
                             <p><strong>Secondary Muscles:</strong> ${secondaryMuscles}</p>
                             <ul><strong>Instructions:</strong>${instructionsList}</ul>
                         </div>
                     `;
-                }).join('');
+                }).join("");
 
-                if (myActivity) {
-                    myActivity.innerHTML = exerciseList;
+                if (activityEl) {
+                    activityEl.innerHTML = exerciseList;
                 }
-
-                // fetchedData.textContent = "You fetched a local JSON data";
-            } else {
-                console.error("Invalid exercise data structure");
-                fetchedData.textContent = "Exercise data format is invalid.";
+            } else if (statusEl) {
+                statusEl.textContent = "Exercise data format is invalid.";
             }
-        } else {
-            alert("Data not found or the request failed.");
         }
-    } catch (error) {
-        clearLoadingMessage(); // Ensure loading message is cleared even if there is an error
-        console.error("Error fetching exercise data:", error);
-        // alert(`Error: ${error.message}`);
+    } catch {
+        clearLoadingMessage();
     }
 }
 
 
 
-// Async function to fetch JSON and display the exercise content from an external API
+// Async function to fetch JSON and display the exercise content from the backend proxy
 export async function fetchExerciseAPI(bodyPart) {
-    // debugger;
     if (myActivity) {
-        myActivity.innerHTML = "";
+        myActivity.textContent = "";
     }
 
-
-    showLoadingMessage(activity); // Show loading message with activity name
-
-    const proxyUrl = 'https://cors-anywhere.herokuapp.com/';
-    const apiUrl = `https://exercisedb.p.rapidapi.com/exercises/bodyPart/${bodyPart}?limit=1&offset=0`;
-    // const apiUrl = 'https://exercises-by-api-ninjas.p.rapidapi.com/v1/exercises?muscle=biceps';
-
-    const url = proxyUrl + apiUrl; // Combine proxy and API URLs
-
-    const options = {
-        method: 'GET',
-        headers: {
-            'x-rapidapi-key': '5f36438cdfmsh35b8aa8adc1d663p1d319cjsn3b4817b74143', // Replace with your secure API key
-            'x-rapidapi-host': 'exercisedb.p.rapidapi.com'
-            // 'x-rapidapi-host': 'exercises-by-api-ninjas.p.rapidapi.com'
-        }
-    };
+    showLoadingMessage(activity);
 
     try {
-        const response = await fetch(apiUrl, options);
+        const response = await fetch(
+            `/api/exercise/bodypart?bodyPart=${encodeURIComponent(bodyPart)}`
+        );
+        if (!response.ok) {
+            throw new Error(`Exercise API error (${response.status})`);
+        }
         const result = await response.json();
-        console.log("Exercise API Data: ", result);
-        // Update the exerAPI in local storage
         setLocalStorage("exerAPI", result);
-        // if (!getLocalStorage("exerAPI") || getLocalStorage("exerAPI").length === 0) {
-        //     setLocalStorage("exerAPI", result);
-        // }
 
         clearLoadingMessage();
         if (myActivity) {
-            myActivity.innerHTML = JSON.stringify(result, null, 2);
+            myActivity.textContent = JSON.stringify(result, null, 2);
         }
-
-        // fetchedData.textContent = "You fetched a Third-party API";
+        return result;
     } catch (error) {
         clearLoadingMessage();
-        // alert(`Error: ${error.message}`);
+        if (myActivity) {
+            myActivity.textContent = `Error: ${error.message}`;
+        }
+        return null;
     }
 }
 

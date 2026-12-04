@@ -44,7 +44,6 @@ export function getParams(param) {
     return product;
 }
 
-// // debugger;
 export function renderListWithTemplate(
     templateFn,
     parentElement,
@@ -52,19 +51,16 @@ export function renderListWithTemplate(
     position = "afterbegin",
     clear = false
 ) {
-
-    const htmlStrings = list.map(templateFn);
-
     if (!parentElement) {
         return;
     }
 
+    const htmlStrings = list.map(templateFn);
+
     if (clear) {
         parentElement.innerHTML = "";
-    } else {
-        parentElement.insertAdjacentHTML(position, htmlStrings.join(""));
     }
-
+    parentElement.insertAdjacentHTML(position, htmlStrings.join(""));
 }
 
 
@@ -99,13 +95,15 @@ loadHeaderFooter();
 
 export let isLocalJson;
 export function checkIsLocalJsonState() {
-    // // debugger;
+    const testBox = document.querySelector(".test-box");
+    if (testBox && !import.meta.env.DEV) {
+        testBox.style.display = "none";
+    }
 
     let storedIsLocalJson = getLocalStorage("isLocalJson");
 
     // If the value exists, use it; otherwise, default to true
     if (storedIsLocalJson === null || storedIsLocalJson === undefined) {
-
         isLocalJson = true; // Default to true
         setLocalStorage("isLocalJson", isLocalJson);
     }
@@ -125,23 +123,14 @@ export function checkIsLocalJsonState() {
     if (checkLocalJson) {
         // Sync checkbox with current state
         checkLocalJson.checked = isLocalJson;
-        localjsonStatus.textContent = "isLocalJson: " + isLocalJson;
-
+        if (localjsonStatus) {
+            localjsonStatus.textContent = "isLocalJson: " + isLocalJson;
+        }
 
         // Listen when the checkbox is ticked or not by the user
         checkLocalJson.addEventListener("click", () => {
-            // Change state of isLocalJson when checkbox is clicked
-            // isLocalJson = checkLocalJson.checked;
-
-            // Log the value of isLocalJson before mutation
-            console.log("Before mutation, isLocalJson: ", isLocalJson);
-
             // Update the isLocalJson state based on the checkbox state
             isLocalJson = document.querySelector("#localjson-check").checked;
-
-
-            // Log the value of isLocalJson after mutation
-            console.log("After mutation, isLocalJson: ", isLocalJson);
 
             //Save the updated state to local storage
             setLocalStorage("isLocalJson", isLocalJson);
@@ -152,8 +141,6 @@ export function checkIsLocalJsonState() {
 
             // Refresh the page
             window.location.reload();
-
-
         });
     }
 }
@@ -186,25 +173,38 @@ export function renderWithTemplate(template, parentElement, clear, data, callbac
 
 }
 
-// Function to remove HTML tags from a string
-export function removeHtmlTags(inputString) {
-    const tempElement = document.createElement('div');
-    tempElement.innerHTML = inputString;
-    return tempElement.textContent || tempElement.innerText || '';
+// Escape HTML special characters before interpolating untrusted strings into templates
+export function escapeHtml(value) {
+    if (value === null || value === undefined) {
+        return "";
+    }
+    return String(value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
 }
 
+// Safely strip HTML tags without executing inline event handlers in a live DOM element
+export function removeHtmlTags(inputString) {
+    if (!inputString) {
+        return "";
+    }
+    const doc = new DOMParser().parseFromString(String(inputString), "text/html");
+    return doc.body.textContent || "";
+}
 
-export function loadCarouselSlider(data) {
-    // // debugger;
-    console.log(data);
-    const slides = qs(".my-food-card");
+export function loadCarouselSlider() {
+    const slides = document.querySelectorAll(".my-food-card");
+    if (!slides.length) {
+        return;
+    }
     let slideIndex = 0;
-    let intervalId = null;
 
     function initializeSlider() {
-        //  // debugger;
         slides[slideIndex].classList.add("displaySlide");
-        intervalId = setInterval(nextSlide, 5000);
+        setInterval(nextSlide, 5000);
     }
 
     function showSlide(index) {

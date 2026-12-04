@@ -3,12 +3,7 @@
 // - Defines the ExerciseList class, which takes in the category, dataSource, and listElement.
 // - Includes the init function to render the exercise list.
 
-// exerciseTemplate.mjs
-// - Creates the exerciseTemplate for individual exercise item display.
-// - Defines the ExerciseList class, which takes in the category, dataSource, and listElement.
-// - Includes the init function to render the exercise list.
-
-import { renderListWithTemplate, toTitleCase } from "./utils.mjs";
+import { escapeHtml, renderListWithTemplate, toTitleCase } from "./utils.mjs";
 
 // Function for creating the exercise template for individual exercise item display
 function exerciseTemplate(exerciseItems) {
@@ -16,7 +11,7 @@ function exerciseTemplate(exerciseItems) {
     if (Array.isArray(exerciseItems)) {
         return exerciseItems.map(item => `
             <div class="exercise-box">
-                <li class="exercise-items">${item}</li>
+                <li class="exercise-items">${escapeHtml(item)}</li>
             </div>
         `).join("");  // Joining the array into a single string
     }
@@ -27,11 +22,11 @@ function exerciseTemplate(exerciseItems) {
             const formattedKey = toTitleCase(key); // Format the key to title case
             // Handling array values (like instructions, muscles, etc.)
             if (Array.isArray(item)) {
-                const listItems = item.map(subItem => `<li class="sub-items">${subItem}</li>`).join("");
+                const listItems = item.map(subItem => `<li class="sub-items">${escapeHtml(subItem)}</li>`).join("");
                 return `
                     <div class="exercise-box">
                         <li class="exercise-items">
-                            <strong>${formattedKey}:</strong>
+                            <strong>${escapeHtml(formattedKey)}:</strong>
                             <ol>${listItems}</ol>
                         </li>
                     </div>`;
@@ -42,8 +37,8 @@ function exerciseTemplate(exerciseItems) {
                 return `
                     <div class="exercise-box">
                         <li class="exercise-items">
-                            <strong>${formattedKey}:</strong>
-                            <img src="${item}" alt="${formattedKey}">
+                            <strong>${escapeHtml(formattedKey)}:</strong>
+                            <img src="${escapeHtml(item)}" alt="${escapeHtml(formattedKey)}" loading="lazy" decoding="async">
                         </li>
                     </div>`;
             }
@@ -52,15 +47,13 @@ function exerciseTemplate(exerciseItems) {
             return `
                 <div class="exercise-box">
                     <li class="exercise-items">
-                        <strong>${formattedKey}:</strong> ${item}
+                        <strong>${escapeHtml(formattedKey)}:</strong> ${escapeHtml(item)}
                     </li>
                 </div>`;
         }).join("");  // Joining the array into a single string
     }
 
-    // If neither an array nor an object, return a message
-    // return "<p>No exercise data available.</p>";
-    return;
+    return "";
 }
 
 // ExerciseList class for rendering exercise data

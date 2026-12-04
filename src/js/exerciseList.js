@@ -26,6 +26,12 @@ closeModalBtn.addEventListener("click", () => {
   modal.style.display = "none";
 });
 
+window.addEventListener("click", (event) => {
+  if (event.target === modal) {
+    modal.style.display = "none";
+  }
+});
+
 let isLocalJson = getIsLocalJsonFromStorage();
 let bodyPart = ""; // default value
 let isExerDataFetched = false; // Avoid user from fetching API repeatedly
@@ -77,13 +83,22 @@ exerciseContainer.addEventListener("click", async (event) => {
     }
 
     if (exercise) {
-      // Set content for the modal
-      qs("#exerciseTitle").innerHTML = `<h1>${exercise.name}</h1>`;
-      // qs("#exerciseImage").src = exercise.gifUrl;
+      const titleEl = qs("#exerciseTitle");
+      titleEl.textContent = "";
+      const heading = document.createElement("h1");
+      heading.textContent = exercise.name || "";
+      titleEl.appendChild(heading);
 
       const cleanedSummary = removeHtmlTags(exercise.instructions);
-      qs("#exerciseSummary").innerHTML =
-        `<br><strong>Summary:</strong> ${cleanedSummary}`;
+      const summaryEl = qs("#exerciseSummary");
+      if (summaryEl) {
+        summaryEl.textContent = "";
+        const strong = document.createElement("strong");
+        strong.textContent = "Summary:";
+        summaryEl.appendChild(document.createElement("br"));
+        summaryEl.appendChild(strong);
+        summaryEl.appendChild(document.createTextNode(` ${cleanedSummary}`));
+      }
 
       // Populate the instructions list
       const instructionList = qs("#exerciseInstruction");
@@ -111,14 +126,6 @@ exerciseContainer.addEventListener("click", async (event) => {
       modal.style.display = "block";
     }
   }
-
-  // Close the modal when clicking anywhere outside
-  window.addEventListener("click", (event) => {
-    const modal = qs("#exerciseModal");
-    if (event.target === modal) {
-      modal.style.display = "none";
-    }
-  });
 });
 // debugger;
 // Create new exercise list instance

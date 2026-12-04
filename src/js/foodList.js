@@ -27,17 +27,30 @@ const closeModalBtn = qs("#closeModal");
 const foodContainer = qs("#food-container");
 let foodPrompt = qs("#foodPrompt");
 
+function setLabeledText(element, label, value) {
+  element.textContent = "";
+  const strong = document.createElement("strong");
+  strong.textContent = label;
+  element.appendChild(strong);
+  element.appendChild(document.createTextNode(` ${value ?? ""}`));
+}
+
 // Close the modal
 closeModalBtn.addEventListener("click", () => {
   modal.style.display = "none";
 });
-// debugger;
+
+window.addEventListener("click", (event) => {
+  if (event.target === modal) {
+    modal.style.display = "none";
+  }
+});
+
 let isLocalJson = getIsLocalJsonFromStorage();
 let isFoodDataFetched = false; // Avoid user from fetching API repeatedly
 
 // Capture the recipe Id here when user clicked on the recipe image
 foodContainer.addEventListener("click", async (event) => {
-  debugger;
   let recipe = "";
 
   const clickedEl = event.target;
@@ -46,44 +59,46 @@ foodContainer.addEventListener("click", async (event) => {
 
     if (clickedEl.tagName === "IMG" && clickedEl.id) {
       const foodId = clickedEl.id;
-      // console.log("Food ID: ", foodId);
       try {
         // Pass in the food item id to fetch the recipe information
         if (isLocalJson) {
-          // alert("fetchRecipeData invoked");
-
           await fetchRecipeData(foodId);
-          // Assign the contents of local storage to recipe variable
           recipe = getLocalStorage("recipeLocal");
         } else {
           const fetchedRecipe = await fetchRecipeAPI(foodId);
-          // Save it in local storage for later processing
-          // alert("fetchRecipeAPI invoked");
           setLocalStorage("recipeAPI", fetchedRecipe);
-          // Assign the contents of local storage to recipe variable
           recipe = getLocalStorage("recipeAPI");
         }
-      } catch (error) {
-        // console.error("Failed to fetch recipe: ", error);
+      } catch {
         return;
       }
 
       if (recipe) {
-        // Set content for the modal
-        qs("#recipeTitle").innerHTML = `<h1>${recipe.title}</h1>`;
-        qs("#recipeImage").src = recipe.image;
-        qs("#healthScore").innerHTML =
-          `<strong>Health Score:</strong> ${recipe.healthScore}`;
-        qs("#pricePerServing").innerHTML =
-          `<strong>Price per Serving:</strong> ${recipe.pricePerServing}`;
-        qs("#readyInMinutes").innerHTML =
-          `<strong>Ready in Minutes:</strong> ${recipe.readyInMinutes}`;
-        qs("#servings").innerHTML =
-          `<strong>Servings:</strong> ${recipe.servings}`;
+        const titleEl = qs("#recipeTitle");
+        titleEl.textContent = "";
+        const heading = document.createElement("h1");
+        heading.textContent = recipe.title || "";
+        titleEl.appendChild(heading);
+
+        qs("#recipeImage").src = recipe.image || "";
+        setLabeledText(qs("#healthScore"), "Health Score:", recipe.healthScore);
+        setLabeledText(
+          qs("#pricePerServing"),
+          "Price per Serving:",
+          recipe.pricePerServing
+        );
+        setLabeledText(
+          qs("#readyInMinutes"),
+          "Ready in Minutes:",
+          recipe.readyInMinutes
+        );
+        setLabeledText(qs("#servings"), "Servings:", recipe.servings);
 
         const cleanedSummary = removeHtmlTags(recipe.summary);
-        qs("#recipeSummary").innerHTML =
-          `<br><strong>Summary:</strong> ${cleanedSummary}`;
+        const summaryEl = qs("#recipeSummary");
+        summaryEl.textContent = "";
+        summaryEl.appendChild(document.createElement("br"));
+        setLabeledText(summaryEl, "Summary:", cleanedSummary);
 
         // qs("#recipeInstruction").textContent = recipe.instructions;
         // debugger;
@@ -128,14 +143,6 @@ foodContainer.addEventListener("click", async (event) => {
       }
     }
   }
-
-  // Close the modal when clicking anywhere outside
-  window.addEventListener("click", (event) => {
-    const modal = qs("#recipeModal");
-    if (event.target === modal) {
-      modal.style.display = "none";
-    }
-  });
 });
 
 // function openModal(recipe) {

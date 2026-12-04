@@ -118,9 +118,6 @@ export function checkSignup() {
 }
 
 
-window.addEventListener("DOMContentLoaded", checkSignup);
-
-
 document.addEventListener("DOMContentLoaded", () => {
 
 

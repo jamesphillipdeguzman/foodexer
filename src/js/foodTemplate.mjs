@@ -3,42 +3,27 @@
 // - Defines the FoodList class, which takes in the category, dataSource, and listElement.
 // - Includes the init function to render the food list.
 
-import { renderListWithTemplate } from "./utils.mjs";
+import { escapeHtml, renderListWithTemplate } from "./utils.mjs";
 
 
 // Function for creating the food template
 function foodTemplate(foodItems) {
-    // debugger;
-
     // If foodItems is an array
     if (Array.isArray(foodItems)) {
-        return foodItems.map((item) => {
-            // console.log(item);
-            return `<li class="food-items">
-                        <img id="${item.id}" src="${item.image}" alt="${item.title}">
-                        ${item.title}                        
-                        
-                    </li>`;
-        }).join("");  // Joining the array into a single string
+        return foodItems.map((item) => `<li class="food-items">
+                        <img id="${escapeHtml(item.id)}" src="${escapeHtml(item.image)}" alt="${escapeHtml(item.title)}" loading="lazy" decoding="async">
+                        ${escapeHtml(item.title)}
+                    </li>`).join("");
     }
-    // AI helped here...
     // If foodItems is an object (convert object values to an array and map)
     else if (typeof foodItems === "object" && foodItems !== null) {
-        // Convert object values to an array and map
-        const items = Object.values(foodItems);  // This converts the object into an array of values
-        return items.map((item) => {
-            return `<li class="food-items">
-                        ${item.title}
-                        <img id="${item.id}" src="${item.image}" alt="${item.title}">
-                    </li>`;
-        }).join("");  // Joining the array into a single string
+        const items = Object.values(foodItems);
+        return items.map((item) => `<li class="food-items">
+                        ${escapeHtml(item.title)}
+                        <img id="${escapeHtml(item.id)}" src="${escapeHtml(item.image)}" alt="${escapeHtml(item.title)}" loading="lazy" decoding="async">
+                    </li>`).join("");
     }
-
-    // If it's neither an array nor an object
-    else {
-        // console.error("foodItems is neither an array nor an object:", foodItems);
-        return;
-    }
+    return "";
 }
 
 
@@ -62,12 +47,12 @@ export default class FoodList {
 
             // // Set the title of the page to the category
             if (document.title === null || document.title === "") {
-                return
+                return;
             }
 
             // Dynamically set title
             document.title = `${this.title.charAt(0).toUpperCase() + this.title.slice(1)} - Food List`;
-        } catch {
+        } catch (error) {
             console.error("Error fetching food data.", error);
             this.listElement.innerHTML = "<p>Failed to load food items. Please try again later.</p>";
         }
