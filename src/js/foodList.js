@@ -11,6 +11,7 @@ import { addFoodLog } from "./dailyLog.mjs";
 import { renderDailySummary } from "./dailySummaryUI.mjs";
 import {
   debounce,
+  getSafeImageUrl,
   qs,
   removeHtmlTags,
   getIsLocalJsonFromStorage,
@@ -214,7 +215,7 @@ async function openRecipeDetails(foodId) {
     const recipeImg = qs("#recipeImage");
     if (recipeImg) {
       recipeImg.referrerPolicy = "no-referrer";
-      recipeImg.src = recipe.image || FALLBACK_FOOD_IMG;
+      recipeImg.src = getSafeImageUrl(recipe.image, FALLBACK_FOOD_IMG);
       recipeImg.alt = recipe.title || "Recipe image";
       recipeImg.onerror = () => {
         recipeImg.onerror = null;

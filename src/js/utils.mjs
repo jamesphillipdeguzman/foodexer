@@ -71,7 +71,7 @@ export function getCachedResponse(key, ttlMs = 5 * 60 * 1000) {
     }
 
     try {
-        const raw = sessionStorage.getItem(`fx_cache_${key}`);
+        const raw = sessionStorage.getItem(`fx_v2_cache_${key}`);
         if (!raw) {
             return null;
         }
@@ -80,7 +80,7 @@ export function getCachedResponse(key, ttlMs = 5 * 60 * 1000) {
             responseCache.set(key, parsed);
             return parsed.data;
         }
-        sessionStorage.removeItem(`fx_cache_${key}`);
+        sessionStorage.removeItem(`fx_v2_cache_${key}`);
     } catch {
         return null;
     }
@@ -91,9 +91,28 @@ export function setCachedResponse(key, data) {
     const entry = { timestamp: Date.now(), data };
     responseCache.set(key, entry);
     try {
-        sessionStorage.setItem(`fx_cache_${key}`, JSON.stringify(entry));
+        sessionStorage.setItem(`fx_v2_cache_${key}`, JSON.stringify(entry));
     } catch {
         // Ignore sessionStorage quota errors
+    }
+}
+
+export function getSafeImageUrl(url, fallbackUrl) {
+    if (typeof url !== "string") {
+        return fallbackUrl;
+    }
+    const trimmed = url.trim();
+    if (!trimmed) {
+        return fallbackUrl;
+    }
+    if (trimmed.startsWith("/")) {
+        return trimmed;
+    }
+    try {
+        const parsed = new URL(trimmed);
+        return parsed.protocol === "https:" ? parsed.href : fallbackUrl;
+    } catch {
+        return fallbackUrl;
     }
 }
 

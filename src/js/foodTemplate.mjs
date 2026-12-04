@@ -1,6 +1,6 @@
 // foodTemplate.mjs - Renders normalized food cards with nutrition badges, fallback images, and log actions.
 
-import { escapeHtml, renderListWithTemplate } from "./utils.mjs";
+import { escapeHtml, getSafeImageUrl, renderListWithTemplate } from "./utils.mjs";
 
 const FALLBACK_FOOD_IMG = "/assets/images/food-fallback.svg";
 
@@ -21,7 +21,7 @@ function foodTemplate(foodItems) {
     .map((item) => {
       const id = escapeHtml(item.id);
       const title = escapeHtml(item.title || "Untitled Recipe");
-      const image = escapeHtml(item.image || FALLBACK_FOOD_IMG);
+      const image = escapeHtml(getSafeImageUrl(item.image, FALLBACK_FOOD_IMG));
       const calories = escapeHtml(formatNutrient(item.calories, "kcal"));
       const protein = escapeHtml(formatNutrient(item.protein, "g"));
       const carbs = escapeHtml(formatNutrient(item.carbs, "g"));

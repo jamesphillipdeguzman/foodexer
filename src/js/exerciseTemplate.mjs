@@ -1,6 +1,6 @@
 // exerciseTemplate.mjs - Renders normalized exercise cards with muscle/equipment tags, expandable instructions, and log actions.
 
-import { escapeHtml, renderListWithTemplate, toTitleCase } from "./utils.mjs";
+import { escapeHtml, getSafeImageUrl, renderListWithTemplate, toTitleCase } from "./utils.mjs";
 
 const FALLBACK_EXERCISE_IMG = "/assets/images/exercise-fallback.svg";
 
@@ -18,7 +18,7 @@ function exerciseTemplate(exerciseItems) {
       const bodyPart = escapeHtml(toTitleCase(item.bodyPart || "General"));
       const target = escapeHtml(toTitleCase(item.target || "N/A"));
       const equipment = escapeHtml(toTitleCase(item.equipment || "Body Weight"));
-      const gifUrl = escapeHtml(item.gifUrl || FALLBACK_EXERCISE_IMG);
+      const gifUrl = escapeHtml(getSafeImageUrl(item.gifUrl, FALLBACK_EXERCISE_IMG));
 
       const secondaryText = Array.isArray(item.secondaryMuscles) && item.secondaryMuscles.length > 0
         ? escapeHtml(item.secondaryMuscles.map(toTitleCase).join(", "))

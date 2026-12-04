@@ -132,7 +132,7 @@ export default async function handler(req, res) {
 
     const normalized = rawList.map(normalizeExerciseItem).filter(Boolean);
 
-    res.setHeader("Cache-Control", "s-maxage=3600, stale-while-revalidate=86400");
+    res.setHeader("Cache-Control", "s-maxage=900, stale-while-revalidate=1800");
     return res.status(200).json(normalized);
   } catch {
     return res.status(502).json({ error: "Failed to reach exercise API." });

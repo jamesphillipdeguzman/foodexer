@@ -6,6 +6,7 @@ import { addExerciseLog } from "./dailyLog.mjs";
 import { renderDailySummary } from "./dailySummaryUI.mjs";
 import {
   debounce,
+  getSafeImageUrl,
   qs,
   removeHtmlTags,
   toTitleCase,
@@ -201,7 +202,7 @@ function openExerciseDetails(exerciseId) {
   const imageEl = qs("#exerciseImage");
   if (imageEl) {
     imageEl.referrerPolicy = "no-referrer";
-    imageEl.src = exercise.gifUrl || FALLBACK_EXERCISE_IMG;
+    imageEl.src = getSafeImageUrl(exercise.gifUrl, FALLBACK_EXERCISE_IMG);
     imageEl.alt = exercise.name || "Exercise demonstration";
     imageEl.onerror = () => {
       imageEl.onerror = null;
