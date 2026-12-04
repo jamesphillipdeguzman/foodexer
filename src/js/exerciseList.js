@@ -12,13 +12,12 @@ import {
   toTitleCase,
   getIsLocalJsonFromStorage,
 } from "./utils.mjs";
-import { checkSignup } from "./app.mjs";
 
 const FALLBACK_EXERCISE_IMG = "/assets/images/exercise-fallback.svg";
 
 const modal = qs("#exerciseModal");
 const closeModalBtn = qs("#closeModal");
-const exerciseContainer = qs("#exercise-container");
+const exerciseContainer = document.getElementById("exercise-container");
 const bodyPartSelect = qs("#bodyPartSelect");
 const fetchExerciseBtn = qs("#fetchExercise");
 const exercisePrompt = qs("#exercisePrompt");
@@ -156,11 +155,11 @@ async function loadExercises() {
       ? raw
       : raw?.items || raw?.exercises || raw?.data || [];
     loadedExercises = applyTextFilter(baseList, query);
-    exerList.renderList(loadedExercises);
+    const renderedCount = exerList.renderList(loadedExercises);
 
     setStatusMessage(
-      loadedExercises.length > 0
-        ? `Showing ${loadedExercises.length} ${loadedExercises.length === 1 ? "exercise" : "exercises"}.`
+      renderedCount > 0
+        ? `Showing ${renderedCount} ${renderedCount === 1 ? "exercise" : "exercises"}.`
         : "No matching exercises found."
     );
   } catch (error) {
@@ -290,6 +289,5 @@ if (searchInput) {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
-  checkSignup();
   renderDailySummary(summaryContainer);
 });

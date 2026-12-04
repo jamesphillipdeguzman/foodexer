@@ -16,13 +16,12 @@ import {
   removeHtmlTags,
   getIsLocalJsonFromStorage,
 } from "./utils.mjs";
-import { checkSignup } from "./app.mjs";
 
 const FALLBACK_FOOD_IMG = "/assets/images/food-fallback.svg";
 
 const modal = qs("#recipeModal");
 const closeModalBtn = qs("#closeModal");
-const foodContainer = qs("#food-container");
+const foodContainer = document.getElementById("food-container");
 const foodPrompt = qs("#foodPrompt");
 const fetchFoodBtn = qs("#fetchFood");
 const searchInput = qs("#foodSearchInput");
@@ -166,10 +165,10 @@ async function loadFoodList(query = "") {
     }
 
     loadedFoodItems = items;
-    foodList.renderList(items);
+    const renderedCount = foodList.renderList(items);
     setStatusMessage(
-      items.length > 0
-        ? `Showing ${items.length} ${items.length === 1 ? "item" : "items"}.`
+      renderedCount > 0
+        ? `Showing ${renderedCount} ${renderedCount === 1 ? "item" : "items"}.`
         : "No matching food items found."
     );
   } catch (error) {
@@ -333,6 +332,5 @@ if (searchInput) {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
-  checkSignup();
   renderDailySummary(summaryContainer);
 });
