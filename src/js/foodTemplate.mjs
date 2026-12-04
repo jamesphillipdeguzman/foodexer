@@ -31,7 +31,7 @@ function foodTemplate(item) {
 
   return `<li class="food-items">
     <article class="card-surface">
-      <button type="button" class="card-trigger" data-food-id="${id}" aria-label="View recipe for ${title}">
+      <button type="button" class="card-trigger" data-food-id="${id}" data-food-source="${escapeHtml(item.source || "spoonacular")}" aria-label="View recipe for ${title}">
         <img src="${image}" alt="${title}" width="312" height="231" loading="lazy" decoding="async" referrerpolicy="no-referrer">
         <span class="card-title">${title}</span>
         <span class="card-submeta">${escapeHtml(readyText)}</span>
