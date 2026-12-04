@@ -131,9 +131,13 @@ export async function renderDailySummary(container) {
   const title = document.createElement("h2");
   title.textContent = `Daily Summary (${summary.dateKey})`;
 
+  const user = getCurrentUser();
   const counts = document.createElement("span");
   counts.className = "summary-counts";
-  const storageTag = summary.source === "neon" ? "Neon Account" : "Guest Local";
+  const storageTag =
+    summary.source === "neon" && user
+      ? `Synced to ${user.name}`
+      : "Local Guest Storage";
   counts.textContent = `${summary.foodCount} food · ${summary.exerciseCount} exercise · ${storageTag}`;
 
   header.appendChild(title);

@@ -272,16 +272,18 @@ main {
   padding: 1.25rem 1rem 2.5rem;
 }
 
-.sticker {
+.sticker,
+h1.sticker {
   font-family: var(--heading-font);
-  font-size: clamp(1.5rem, 3.5vw, 2.25rem);
+  font-size: clamp(1.75rem, 3vw, 2.25rem);
   font-weight: 700;
   text-align: center;
-  color: var(--accent-color2);
-  background-color: var(--accent-color1);
-  padding: 1rem 1.25rem;
-  border-radius: var(--radius-md);
-  margin: 0 auto 1.5rem;
+  color: var(--accent-color1);
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  padding: 0.5rem 0;
+  margin: 0 auto 1.25rem;
   width: 100%;
 }
 
@@ -1209,6 +1211,47 @@ footer {
   font-size: 0.8rem;
 }
 
+.settings-account-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  padding: 0.75rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--surface-border);
+  background-color: var(--surface-elevated);
+}
+
+.settings-account-info {
+  font-size: 0.88rem;
+  color: var(--accent-color1);
+  word-break: break-word;
+}
+
+.settings-account-sub {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.settings-account-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 38px;
+  padding: 0.4rem 0.85rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--surface-border);
+  background-color: var(--surface-card);
+  color: var(--accent-color1);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.settings-account-btn:hover {
+  border-color: var(--primary-color1);
+}
+
 .toast-region {
   position: fixed;
   bottom: 1.25rem;
@@ -1274,11 +1317,6 @@ footer {
 [data-theme="light"] .summary-log-item,
 [data-theme="light"] .exercise-steps-toggle {
   background-color: var(--surface-elevated);
-}
-
-[data-theme="light"] .sticker {
-  background-color: var(--surface-card);
-  border: 1px solid var(--surface-border);
 }
 
 [data-theme="light"] .food-prompt,

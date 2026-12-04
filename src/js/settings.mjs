@@ -1,6 +1,7 @@
 // settings.mjs - Centralized Theme Manager, API Provider preference, and Accessible Settings Drawer.
 
 import { showToast } from "./toast.mjs";
+import { getCurrentUser, logoutAccount } from "./auth.mjs";
 
 const THEME_KEY = "foodexer_theme";
 const PROVIDER_KEY = "foodexer_api_provider";
@@ -77,6 +78,58 @@ function syncDrawerInputs() {
   drawerEl.querySelectorAll('input[name="fx-provider"]').forEach((input) => {
     input.checked = input.value === currentProvider;
   });
+
+  renderDrawerAccountSection();
+}
+
+function renderDrawerAccountSection() {
+  const container = drawerEl?.querySelector("#settings-account-section");
+  if (!container) {
+    return;
+  }
+  const user = getCurrentUser();
+  container.textContent = "";
+
+  const card = document.createElement("div");
+  card.className = "settings-account-card";
+
+  if (user) {
+    const info = document.createElement("p");
+    info.className = "settings-account-info";
+    info.textContent = `Signed in as ${user.name} (${user.email})`;
+
+    const signOutBtn = document.createElement("button");
+    signOutBtn.type = "button";
+    signOutBtn.className = "settings-account-btn";
+    signOutBtn.textContent = "Sign Out";
+    signOutBtn.addEventListener("click", async () => {
+      signOutBtn.disabled = true;
+      await logoutAccount();
+      showToast("Signed out.", "info", 2500);
+    });
+
+    card.appendChild(info);
+    card.appendChild(signOutBtn);
+  } else {
+    const info = document.createElement("p");
+    info.className = "settings-account-info";
+    info.textContent = "Guest Mode";
+
+    const sub = document.createElement("p");
+    sub.className = "settings-account-sub";
+    sub.textContent = "Logs are stored locally in this browser.";
+
+    const link = document.createElement("a");
+    link.href = "/index.html#login";
+    link.className = "settings-account-btn";
+    link.textContent = "Sign In / Create Account";
+
+    card.appendChild(info);
+    card.appendChild(sub);
+    card.appendChild(link);
+  }
+
+  container.appendChild(card);
 }
 
 function openDrawer(triggerEl) {
@@ -133,6 +186,11 @@ function buildSettingsDrawer() {
       <button type="button" id="closeSettingsBtn" class="settings-close-btn" aria-label="Close settings">&times;</button>
     </div>
     <div class="settings-body">
+      <fieldset class="settings-group">
+        <legend>Account</legend>
+        <div id="settings-account-section"></div>
+      </fieldset>
+
       <fieldset class="settings-group">
         <legend>Appearance</legend>
         <label class="settings-option">
@@ -218,4 +276,5 @@ export function initSettingsDrawer() {
   settingsButtons.forEach((btn) => {
     btn.addEventListener("click", () => openDrawer(btn));
   });
+  window.addEventListener("foodexer:auth-change", renderDrawerAccountSection);
 }

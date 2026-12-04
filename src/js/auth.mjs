@@ -85,56 +85,8 @@ export async function logoutAccount() {
   }
 }
 
-export function renderHeaderAccountState() {
-  const navList = document.getElementById("primary-nav");
-  if (!navList) {
-    return;
-  }
-
-  let slot = document.getElementById("nav-account-slot");
-  if (!slot) {
-    slot = document.createElement("li");
-    slot.id = "nav-account-slot";
-    slot.className = "nav-account-slot";
-    navList.appendChild(slot);
-  }
-
-  slot.textContent = "";
-
-  if (currentUser) {
-    const badge = document.createElement("span");
-    badge.className = "nav-user-pill";
-    badge.textContent = currentUser.name;
-    badge.title = `Signed in as ${currentUser.email}`;
-
-    const signOutBtn = document.createElement("button");
-    signOutBtn.type = "button";
-    signOutBtn.className = "nav-auth-btn";
-    signOutBtn.textContent = "Sign Out";
-    signOutBtn.addEventListener("click", async () => {
-      signOutBtn.disabled = true;
-      await logoutAccount();
-    });
-
-    slot.appendChild(badge);
-    slot.appendChild(signOutBtn);
-  } else {
-    const guestTag = document.createElement("span");
-    guestTag.className = "nav-guest-pill";
-    guestTag.textContent = "Guest";
-
-    const signInLink = document.createElement("a");
-    signInLink.href = "/index.html#login";
-    signInLink.className = "nav-signin-link";
-    signInLink.textContent = "Sign In";
-
-    slot.appendChild(guestTag);
-    slot.appendChild(signInLink);
-  }
-}
-
 export async function initHeaderAuth() {
-  renderHeaderAccountState();
-  window.addEventListener("foodexer:auth-change", renderHeaderAccountState);
+  // Remove any legacy account slot if present so top header stays fixed-width
+  document.getElementById("nav-account-slot")?.remove();
   await fetchSession(true);
 }
