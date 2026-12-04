@@ -1,6 +1,6 @@
 /**
  * Vercel Serverless Function: Proxy for ExerciseDB bodyPart lookup.
- * Keeps RAPIDAPI_KEY on the server and allowlists valid body parts.
+ * Keeps FOODEXER_API_KEY on the server and allowlists valid body parts.
  */
 const ALLOWED_BODY_PARTS = new Set([
   "back",
@@ -21,7 +21,7 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: "Method not allowed" });
   }
 
-  const apiKey = process.env.RAPIDAPI_KEY;
+  const apiKey = process.env.FOODEXER_API_KEY;
   if (!apiKey) {
     return res.status(503).json({
       error: "Exercise API service is not configured on the server.",

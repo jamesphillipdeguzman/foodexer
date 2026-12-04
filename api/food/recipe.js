@@ -1,6 +1,6 @@
 /**
  * Vercel Serverless Function: Proxy for Spoonacular recipe details.
- * Keeps RAPIDAPI_KEY on the server and validates numeric recipe ID.
+ * Keeps FOODEXER_API_KEY on the server and validates numeric recipe ID.
  */
 export default async function handler(req, res) {
   if (req.method !== "GET") {
@@ -8,7 +8,7 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: "Method not allowed" });
   }
 
-  const apiKey = process.env.RAPIDAPI_KEY;
+  const apiKey = process.env.FOODEXER_API_KEY;
   if (!apiKey) {
     return res.status(503).json({
       error: "Recipe API service is not configured on the server.",
