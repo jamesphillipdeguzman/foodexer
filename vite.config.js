@@ -15,6 +15,7 @@ function localApiDevPlugin() {
         "/api/food/search": "./api/food/search.js",
         "/api/food/recipe": "./api/food/recipe.js",
         "/api/exercise/bodypart": "./api/exercise/bodypart.js",
+        "/api/exercise-image": "./api/exercise-image.js",
       };
 
       server.middlewares.use(async (req, res, next) => {
@@ -39,6 +40,9 @@ function localApiDevPlugin() {
             json(payload) {
               res.setHeader("Content-Type", "application/json; charset=utf-8");
               res.end(JSON.stringify(payload));
+            },
+            send(body) {
+              res.end(body);
             },
           };
           await handler({ method: req.method, query }, wrappedRes);

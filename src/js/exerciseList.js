@@ -152,7 +152,9 @@ async function loadExercises() {
       return;
     }
 
-    const baseList = Array.isArray(raw) ? raw : [];
+    const baseList = Array.isArray(raw)
+      ? raw
+      : raw?.items || raw?.exercises || raw?.data || [];
     loadedExercises = applyTextFilter(baseList, query);
     exerList.renderList(loadedExercises);
 

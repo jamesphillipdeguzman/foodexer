@@ -13,9 +13,7 @@ function formatNutrient(value, unit) {
 function foodTemplate(foodItems) {
   const items = Array.isArray(foodItems)
     ? foodItems
-    : foodItems && typeof foodItems === "object"
-      ? Object.values(foodItems)
-      : [];
+    : foodItems?.items || foodItems?.results || foodItems?.data || [];
 
   return items
     .map((item) => {
@@ -61,11 +59,9 @@ export default class FoodList {
   }
 
   renderList(foodlist) {
-    const items = Array.isArray(foodlist?.results)
-      ? foodlist.results
-      : Array.isArray(foodlist)
-        ? foodlist
-        : [];
+    const items = Array.isArray(foodlist)
+      ? foodlist
+      : foodlist?.items || foodlist?.results || foodlist?.data || [];
 
     if (items.length > 0) {
       renderListWithTemplate(foodTemplate, this.listElement, items, "afterbegin", true);

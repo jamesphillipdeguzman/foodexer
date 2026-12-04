@@ -7,9 +7,10 @@ const FALLBACK_EXERCISE_IMG = "/assets/images/exercise-fallback.svg";
 function exerciseTemplate(exerciseItems) {
   const items = Array.isArray(exerciseItems)
     ? exerciseItems
-    : exerciseItems && typeof exerciseItems === "object"
-      ? Object.values(exerciseItems)
-      : [];
+    : exerciseItems?.items ||
+      exerciseItems?.exercises ||
+      exerciseItems?.data ||
+      [];
 
   return items
     .map((item) => {
@@ -66,9 +67,10 @@ export default class ExerciseList {
   renderList(exerciseList) {
     const items = Array.isArray(exerciseList)
       ? exerciseList
-      : exerciseList && typeof exerciseList === "object"
-        ? Object.values(exerciseList)
-        : [];
+      : exerciseList?.items ||
+        exerciseList?.exercises ||
+        exerciseList?.data ||
+        [];
 
     if (items.length > 0) {
       renderListWithTemplate(

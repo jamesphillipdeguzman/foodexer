@@ -38,10 +38,7 @@ function normalizeExerciseItem(item) {
       : "";
   const equipment =
     typeof item.equipment === "string" ? item.equipment.trim() : "";
-  const gifUrl =
-    typeof (item.gifUrl ?? item.image) === "string"
-      ? (item.gifUrl ?? item.image).trim()
-      : "";
+  const gifUrl = `/api/exercise-image?id=${encodeURIComponent(String(id))}`;
 
   const secondaryMuscles = Array.isArray(item.secondaryMuscles)
     ? item.secondaryMuscles

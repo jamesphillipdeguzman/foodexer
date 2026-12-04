@@ -71,27 +71,44 @@ export function getCachedResponse(key, ttlMs = 5 * 60 * 1000) {
     }
 
     try {
-        const raw = sessionStorage.getItem(`fx_v2_cache_${key}`);
+        const raw = sessionStorage.getItem(`foodexer_v3_${key}`);
         if (!raw) {
             return null;
         }
         const parsed = JSON.parse(raw);
-        if (parsed && Date.now() - parsed.timestamp < ttlMs) {
+        if (parsed && Date.now() - parsed.timestamp < ttlMs && hasUsableRecords(parsed.data)) {
             responseCache.set(key, parsed);
             return parsed.data;
         }
-        sessionStorage.removeItem(`fx_v2_cache_${key}`);
+        sessionStorage.removeItem(`foodexer_v3_${key}`);
     } catch {
         return null;
     }
     return null;
 }
 
+function hasUsableRecords(data) {
+    if (!data || typeof data !== "object" || data.error) {
+        return false;
+    }
+    if (Array.isArray(data)) {
+        return data.length > 0;
+    }
+    const list = data.items || data.results || data.exercises || data.data;
+    if (Array.isArray(list)) {
+        return list.length > 0;
+    }
+    return Boolean(data.id || data.title || data.name);
+}
+
 export function setCachedResponse(key, data) {
+    if (!hasUsableRecords(data)) {
+        return;
+    }
     const entry = { timestamp: Date.now(), data };
     responseCache.set(key, entry);
     try {
-        sessionStorage.setItem(`fx_v2_cache_${key}`, JSON.stringify(entry));
+        sessionStorage.setItem(`foodexer_v3_${key}`, JSON.stringify(entry));
     } catch {
         // Ignore sessionStorage quota errors
     }

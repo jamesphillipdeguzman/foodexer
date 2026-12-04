@@ -143,7 +143,9 @@ async function loadFoodList(query = "") {
     let items;
     if (isLocalJson) {
       const localData = await fetchFoodData(listController.signal);
-      const allItems = Array.isArray(localData?.results) ? localData.results : [];
+      const allItems = Array.isArray(localData)
+        ? localData
+        : localData?.items || localData?.results || localData?.data || [];
       const q = query.trim().toLowerCase();
       items = q
         ? allItems.filter((item) =>
@@ -154,7 +156,9 @@ async function loadFoodList(query = "") {
         : allItems;
     } else {
       const apiData = await fetchFoodAPI(query, listController.signal);
-      items = Array.isArray(apiData?.results) ? apiData.results : [];
+      items = Array.isArray(apiData)
+        ? apiData
+        : apiData?.items || apiData?.results || apiData?.data || [];
     }
 
     if (searchId !== activeSearchId) {
