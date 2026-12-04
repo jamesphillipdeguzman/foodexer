@@ -1,4 +1,4 @@
-// foodList.js - Debounced food search, AbortController cancellation, loading/error/retry states, and accessible recipe modal.
+// foodList.js - Debounced food search (300ms), AbortController cancellation, daily logging, and accessible recipe modal.
 
 import {
   fetchFoodData,
@@ -7,6 +7,8 @@ import {
   fetchRecipeAPI,
 } from "./food.mjs";
 import FoodList from "./foodTemplate.mjs";
+import { addFoodLog } from "./dailyLog.mjs";
+import { renderDailySummary } from "./dailySummaryUI.mjs";
 import {
   debounce,
   qs,
@@ -15,12 +17,15 @@ import {
 } from "./utils.mjs";
 import { checkSignup } from "./app.mjs";
 
+const FALLBACK_FOOD_IMG = "/assets/images/food-fallback.svg";
+
 const modal = qs("#recipeModal");
 const closeModalBtn = qs("#closeModal");
 const foodContainer = qs("#food-container");
 const foodPrompt = qs("#foodPrompt");
 const fetchFoodBtn = qs("#fetchFood");
 const searchInput = qs("#foodSearchInput");
+const summaryContainer = qs("#daily-summary");
 
 const isLocalJson = getIsLocalJsonFromStorage();
 const foodList = new FoodList("food", null, foodContainer);
@@ -29,6 +34,7 @@ let listController = null;
 let recipeController = null;
 let activeSearchId = 0;
 let lastQuery = "";
+let loadedFoodItems = [];
 let lastFocusedEl = null;
 
 function setLabeledText(element, label, value) {
@@ -67,7 +73,7 @@ function showLoadingSkeletons(count = 6) {
   foodContainer.innerHTML = Array.from({ length: count })
     .map(
       () =>
-        '<li class="food-items skeleton-card" aria-hidden="true"><div class="skeleton-img"></div><div class="skeleton-line"></div></li>'
+        '<li class="food-items skeleton-card" aria-hidden="true"><div class="skeleton-img"></div><div class="skeleton-line"></div><div class="skeleton-line short"></div></li>'
     )
     .join("");
 }
@@ -104,6 +110,19 @@ window.addEventListener("keydown", (event) => {
   }
 });
 
+// Safe image fallback without inline onerror attributes
+foodContainer?.addEventListener(
+  "error",
+  (event) => {
+    const img = event.target;
+    if (img && img.tagName === "IMG" && !img.dataset.fallbackApplied) {
+      img.dataset.fallbackApplied = "1";
+      img.src = FALLBACK_FOOD_IMG;
+    }
+  },
+  true
+);
+
 async function loadFoodList(query = "") {
   lastQuery = query;
   const searchId = ++activeSearchId;
@@ -123,11 +142,7 @@ async function loadFoodList(query = "") {
     let items;
     if (isLocalJson) {
       const localData = await fetchFoodData(listController.signal);
-      const allItems = Array.isArray(localData?.results)
-        ? localData.results
-        : Array.isArray(localData)
-          ? localData
-          : [];
+      const allItems = Array.isArray(localData?.results) ? localData.results : [];
       const q = query.trim().toLowerCase();
       items = q
         ? allItems.filter((item) =>
@@ -138,24 +153,25 @@ async function loadFoodList(query = "") {
         : allItems;
     } else {
       const apiData = await fetchFoodAPI(query, listController.signal);
-      items = Array.isArray(apiData?.results) ? apiData.results : apiData;
+      items = Array.isArray(apiData?.results) ? apiData.results : [];
     }
 
     if (searchId !== activeSearchId) {
       return;
     }
 
+    loadedFoodItems = items;
     foodList.renderList(items);
-    const count = Array.isArray(items) ? items.length : 0;
     setStatusMessage(
-      count > 0
-        ? `Showing ${count} ${count === 1 ? "item" : "items"}.`
+      items.length > 0
+        ? `Showing ${items.length} ${items.length === 1 ? "item" : "items"}.`
         : "No matching food items found."
     );
   } catch (error) {
     if (error.name === "AbortError" || searchId !== activeSearchId) {
       return;
     }
+    loadedFoodItems = [];
     foodContainer.innerHTML = "";
     setStatusMessage(
       error.message || "Unable to load food data.",
@@ -197,8 +213,13 @@ async function openRecipeDetails(foodId) {
 
     const recipeImg = qs("#recipeImage");
     if (recipeImg) {
-      recipeImg.src = recipe.image || "";
+      recipeImg.referrerPolicy = "no-referrer";
+      recipeImg.src = recipe.image || FALLBACK_FOOD_IMG;
       recipeImg.alt = recipe.title || "Recipe image";
+      recipeImg.onerror = () => {
+        recipeImg.onerror = null;
+        recipeImg.src = FALLBACK_FOOD_IMG;
+      };
     }
 
     setLabeledText(qs("#healthScore"), "Health Score:", recipe.healthScore);
@@ -267,6 +288,20 @@ async function openRecipeDetails(foodId) {
 }
 
 foodContainer?.addEventListener("click", (event) => {
+  const logBtn = event.target.closest("[data-log-food-id]");
+  if (logBtn) {
+    const id = logBtn.getAttribute("data-log-food-id");
+    const item = loadedFoodItems.find((f) => String(f.id) === String(id));
+    if (item) {
+      const result = addFoodLog(item);
+      if (result.added) {
+        renderDailySummary(summaryContainer);
+        setStatusMessage(`Logged "${item.title}" to today's summary.`);
+      }
+    }
+    return;
+  }
+
   const trigger = event.target.closest("[data-food-id]");
   if (!trigger) {
     return;
@@ -285,7 +320,7 @@ fetchFoodBtn?.addEventListener("click", () => {
 if (searchInput) {
   const debouncedSearch = debounce((value) => {
     loadFoodList(value);
-  }, 350);
+  }, 300);
 
   searchInput.addEventListener("input", (event) => {
     debouncedSearch(event.target.value);
@@ -294,4 +329,5 @@ if (searchInput) {
 
 document.addEventListener("DOMContentLoaded", () => {
   checkSignup();
+  renderDailySummary(summaryContainer);
 });

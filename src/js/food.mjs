@@ -15,9 +15,25 @@ export async function fetchFoodData(signal) {
     throw new Error(`Failed to load local food data (${response.status})`);
   }
 
-  const data = await response.json();
-  setCachedResponse("food_local", data);
-  return data;
+  const raw = await response.json();
+  const rawList = Array.isArray(raw?.results) ? raw.results : Array.isArray(raw) ? raw : [];
+  const normalized = {
+    results: rawList
+      .filter((item) => item && item.id && item.title)
+      .map((item) => ({
+        id: item.id,
+        title: item.title,
+        image: item.image || "",
+        calories: typeof item.calories === "number" ? item.calories : null,
+        protein: typeof item.protein === "number" ? item.protein : null,
+        carbs: typeof item.carbs === "number" ? item.carbs : null,
+        fat: typeof item.fat === "number" ? item.fat : null,
+        readyInMinutes: typeof item.readyInMinutes === "number" ? item.readyInMinutes : null,
+        sourceUrl: item.sourceUrl || null,
+      })),
+  };
+  setCachedResponse("food_local", normalized);
+  return normalized;
 }
 
 export async function fetchFoodAPI(query = "", signal) {

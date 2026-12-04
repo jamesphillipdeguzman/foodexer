@@ -1,7 +1,9 @@
-// exerciseList.js - Debounced exercise search, AbortController cancellation, loading/error/retry states, and accessible exercise modal.
+// exerciseList.js - Debounced exercise search (300ms), AbortController cancellation, daily logging, and accessible modal.
 
 import { fetchExerciseData, fetchExerciseAPI } from "./exercise.mjs";
 import ExerciseList from "./exerciseTemplate.mjs";
+import { addExerciseLog } from "./dailyLog.mjs";
+import { renderDailySummary } from "./dailySummaryUI.mjs";
 import {
   debounce,
   qs,
@@ -11,6 +13,8 @@ import {
 } from "./utils.mjs";
 import { checkSignup } from "./app.mjs";
 
+const FALLBACK_EXERCISE_IMG = "/assets/images/exercise-fallback.svg";
+
 const modal = qs("#exerciseModal");
 const closeModalBtn = qs("#closeModal");
 const exerciseContainer = qs("#exercise-container");
@@ -18,6 +22,7 @@ const bodyPartSelect = qs("#bodyPartSelect");
 const fetchExerciseBtn = qs("#fetchExercise");
 const exercisePrompt = qs("#exercisePrompt");
 const searchInput = qs("#exerciseSearchInput");
+const summaryContainer = qs("#daily-summary");
 
 const isLocalJson = getIsLocalJsonFromStorage();
 const exerList = new ExerciseList("exercise", null, exerciseContainer);
@@ -52,7 +57,7 @@ function showLoadingSkeletons(count = 6) {
   exerciseContainer.innerHTML = Array.from({ length: count })
     .map(
       () =>
-        '<li class="exercise-items skeleton-card" aria-hidden="true"><div class="skeleton-img"></div><div class="skeleton-line"></div></li>'
+        '<li class="exercise-items skeleton-card" aria-hidden="true"><div class="skeleton-img"></div><div class="skeleton-line"></div><div class="skeleton-line short"></div></li>'
     )
     .join("");
 }
@@ -88,6 +93,19 @@ window.addEventListener("keydown", (event) => {
     closeModal();
   }
 });
+
+// Safe image fallback without inline onerror attributes
+exerciseContainer?.addEventListener(
+  "error",
+  (event) => {
+    const img = event.target;
+    if (img && img.tagName === "IMG" && !img.dataset.fallbackApplied) {
+      img.dataset.fallbackApplied = "1";
+      img.src = FALLBACK_EXERCISE_IMG;
+    }
+  },
+  true
+);
 
 function applyTextFilter(items, query) {
   const q = String(query || "").trim().toLowerCase();
@@ -146,6 +164,7 @@ async function loadExercises() {
     if (error.name === "AbortError" || searchId !== activeSearchId) {
       return;
     }
+    loadedExercises = [];
     exerciseContainer.innerHTML = "";
     setStatusMessage(
       error.message || "Unable to load exercise data.",
@@ -157,6 +176,10 @@ async function loadExercises() {
       fetchExerciseBtn.disabled = false;
     }
   }
+}
+
+function estimateCaloriesBurned(bodyPart) {
+  return String(bodyPart || "").toLowerCase() === "cardio" ? 150 : 90;
 }
 
 function openExerciseDetails(exerciseId) {
@@ -177,13 +200,18 @@ function openExerciseDetails(exerciseId) {
 
   const imageEl = qs("#exerciseImage");
   if (imageEl) {
-    imageEl.src = exercise.gifUrl || "";
+    imageEl.referrerPolicy = "no-referrer";
+    imageEl.src = exercise.gifUrl || FALLBACK_EXERCISE_IMG;
     imageEl.alt = exercise.name || "Exercise demonstration";
+    imageEl.onerror = () => {
+      imageEl.onerror = null;
+      imageEl.src = FALLBACK_EXERCISE_IMG;
+    };
   }
 
   const metaEl = qs("#exerciseMeta");
   if (metaEl) {
-    const secondary = Array.isArray(exercise.secondaryMuscles)
+    const secondary = Array.isArray(exercise.secondaryMuscles) && exercise.secondaryMuscles.length > 0
       ? exercise.secondaryMuscles.map(toTitleCase).join(", ")
       : "None";
     metaEl.textContent = `Body Part: ${toTitleCase(exercise.bodyPart || "")} • Target: ${toTitleCase(exercise.target || "")} • Equipment: ${toTitleCase(exercise.equipment || "")} • Secondary: ${secondary}`;
@@ -192,15 +220,14 @@ function openExerciseDetails(exerciseId) {
   const instructionList = qs("#exerciseInstruction");
   if (instructionList) {
     instructionList.textContent = "";
-    let instructionsArray = [];
-    if (typeof exercise.instructions === "string") {
-      instructionsArray = exercise.instructions
-        .split("\n")
-        .map((line) => line.trim())
-        .filter(Boolean);
-    } else if (Array.isArray(exercise.instructions)) {
-      instructionsArray = exercise.instructions;
-    }
+    const instructionsArray = Array.isArray(exercise.instructions)
+      ? exercise.instructions
+      : typeof exercise.instructions === "string"
+        ? exercise.instructions
+            .split("\n")
+            .map((line) => line.trim())
+            .filter(Boolean)
+        : [];
 
     instructionsArray.forEach((instruction) => {
       const listItem = document.createElement("li");
@@ -213,6 +240,25 @@ function openExerciseDetails(exerciseId) {
 }
 
 exerciseContainer?.addEventListener("click", (event) => {
+  const logBtn = event.target.closest("[data-log-exercise-id]");
+  if (logBtn) {
+    const id = logBtn.getAttribute("data-log-exercise-id");
+    const item = loadedExercises.find(
+      (ex) => String(ex.id || ex.name) === String(id)
+    );
+    if (item) {
+      const estimated = estimateCaloriesBurned(item.bodyPart);
+      const result = addExerciseLog(item, estimated, 15);
+      if (result.added) {
+        renderDailySummary(summaryContainer);
+        setStatusMessage(
+          `Logged "${toTitleCase(item.name)}" (-${estimated} kcal, 15 min) to today's summary.`
+        );
+      }
+    }
+    return;
+  }
+
   const trigger = event.target.closest("[data-exercise-id]");
   if (!trigger) {
     return;
@@ -242,4 +288,5 @@ if (searchInput) {
 
 document.addEventListener("DOMContentLoaded", () => {
   checkSignup();
+  renderDailySummary(summaryContainer);
 });

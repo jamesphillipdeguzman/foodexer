@@ -1,6 +1,8 @@
-// exerciseTemplate.mjs - Renders accessible exercise cards and ExerciseList helper.
+// exerciseTemplate.mjs - Renders normalized exercise cards with muscle/equipment tags, expandable instructions, and log actions.
 
 import { escapeHtml, renderListWithTemplate, toTitleCase } from "./utils.mjs";
+
+const FALLBACK_EXERCISE_IMG = "/assets/images/exercise-fallback.svg";
 
 function exerciseTemplate(exerciseItems) {
   const items = Array.isArray(exerciseItems)
@@ -13,21 +15,42 @@ function exerciseTemplate(exerciseItems) {
     .map((item) => {
       const id = escapeHtml(item.id || item.name);
       const name = escapeHtml(toTitleCase(item.name || "Exercise"));
-      const bodyPart = escapeHtml(toTitleCase(item.bodyPart || ""));
-      const target = escapeHtml(toTitleCase(item.target || ""));
-      const equipment = escapeHtml(toTitleCase(item.equipment || ""));
-      const gifUrl = escapeHtml(item.gifUrl || "");
+      const bodyPart = escapeHtml(toTitleCase(item.bodyPart || "General"));
+      const target = escapeHtml(toTitleCase(item.target || "N/A"));
+      const equipment = escapeHtml(toTitleCase(item.equipment || "Body Weight"));
+      const gifUrl = escapeHtml(item.gifUrl || FALLBACK_EXERCISE_IMG);
+
+      const secondaryText = Array.isArray(item.secondaryMuscles) && item.secondaryMuscles.length > 0
+        ? escapeHtml(item.secondaryMuscles.map(toTitleCase).join(", "))
+        : "None listed";
+
+      const steps = Array.isArray(item.instructions) ? item.instructions : [];
+      const stepsHtml = steps.length > 0
+        ? `<ol class="card-steps">${steps
+            .map((step) => `<li>${escapeHtml(step)}</li>`)
+            .join("")}</ol>`
+        : `<p class="card-steps-empty">No instructions provided.</p>`;
 
       return `<li class="exercise-items">
-        <button type="button" class="card-trigger exercise-card-btn" data-exercise-id="${id}" aria-label="View instructions for ${name}">
-          ${
-            gifUrl
-              ? `<img src="${gifUrl}" alt="${name}" width="240" height="240" loading="lazy" decoding="async">`
-              : ""
-          }
-          <span class="exercise-title">${name}</span>
-          <span class="exercise-meta">${bodyPart}${target ? ` • ${target}` : ""}${equipment ? ` • ${equipment}` : ""}</span>
-        </button>
+        <article class="card-surface">
+          <button type="button" class="card-trigger exercise-card-btn" data-exercise-id="${id}" aria-label="View full details for ${name}">
+            <img src="${gifUrl}" alt="${name}" width="240" height="240" loading="lazy" decoding="async" referrerpolicy="no-referrer">
+            <span class="exercise-title">${name}</span>
+          </button>
+          <div class="exercise-tags">
+            <span class="badge badge-exer">${bodyPart}</span>
+            <span class="badge">Target: ${target}</span>
+            <span class="badge">Equip: ${equipment}</span>
+          </div>
+          <p class="exercise-secondary"><strong>Secondary:</strong> ${secondaryText}</p>
+          <details class="exercise-steps-toggle">
+            <summary>Instructions (${steps.length})</summary>
+            ${stepsHtml}
+          </details>
+          <div class="card-actions">
+            <button type="button" class="log-btn log-btn-exer" data-log-exercise-id="${id}">+ Log Exercise</button>
+          </div>
+        </article>
       </li>`;
     })
     .join("");

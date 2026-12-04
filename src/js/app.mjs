@@ -4,10 +4,9 @@ import {
   getLocalStorage,
   setLocalStorage,
 } from "./utils.mjs";
+import { renderDailySummary } from "./dailySummaryUI.mjs";
 
 export const currentUrl = new URL(window.location.href);
-
-const localjsonStatus = qs("#localjson-status");
 
 
 // Check if signup email exists in local storage
@@ -71,9 +70,12 @@ document.addEventListener("DOMContentLoaded", () => {
   checkSignup();
 
 
-  // Testing for local json data and external API
-  if (localjsonStatus) {
-    checkIsLocalJsonState();
+  // Testing for local json data and external API (dev only)
+  checkIsLocalJsonState();
+
+  const summaryEl = qs("#daily-summary");
+  if (summaryEl && document.body.dataset.page === "home") {
+    renderDailySummary(summaryEl);
   }
 
 

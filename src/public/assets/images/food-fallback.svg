@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240" role="img" aria-label="Food placeholder">
+  <rect width="320" height="240" fill="#27272a"/>
+  <circle cx="160" cy="110" r="56" fill="#3f3f46" stroke="#8bc34a" stroke-width="4"/>
+  <circle cx="160" cy="110" r="38" fill="#18181b"/>
+  <path d="M145 96c0 10 6 16 15 16s15-6 15-16" fill="none" stroke="#8bc34a" stroke-width="4" stroke-linecap="round"/>
+  <text x="160" y="198" text-anchor="middle" fill="#d4d4d8" font-family="sans-serif" font-size="14">FoodExer Recipe</text>
+</svg>

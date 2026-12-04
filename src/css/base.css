@@ -493,6 +493,265 @@ input.shake {
   background: #3f3f46;
 }
 
+.skeleton-line.short {
+  width: 45%;
+}
+
+/* Card Surfaces, Nutrition Badges & Exercise Tags */
+.card-surface {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background-color: var(--surface-card);
+  border: 1px solid var(--surface-border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.card-surface:hover {
+  transform: translateY(-2px);
+  border-color: var(--primary-color1);
+}
+
+.card-surface .card-trigger {
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  flex: 1;
+}
+
+.card-surface .card-trigger:hover {
+  transform: none;
+}
+
+.card-submeta {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.macro-badges,
+.exercise-tags {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0 0.85rem 0.75rem;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem 0.55rem;
+  border-radius: 999px;
+  background-color: #18181b;
+  border: 1px solid var(--surface-border);
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  font-weight: 500;
+}
+
+.badge-cal {
+  border-color: var(--primary-color1);
+  color: #d9f99d;
+}
+
+.badge-exer {
+  border-color: var(--primary-color2);
+  color: #bae6fd;
+}
+
+.exercise-secondary {
+  padding: 0 0.85rem 0.65rem;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.exercise-steps-toggle {
+  margin: 0 0.85rem 0.75rem;
+  padding: 0.5rem 0.75rem;
+  background-color: #18181b;
+  border: 1px solid var(--surface-border);
+  border-radius: var(--radius-sm);
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.exercise-steps-toggle summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--accent-color1);
+  min-height: 32px;
+  display: flex;
+  align-items: center;
+}
+
+.card-steps {
+  padding-left: 1.25rem;
+  margin-top: 0.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.card-actions {
+  padding: 0 0.85rem 0.9rem;
+  display: flex;
+  justify-content: center;
+}
+
+.log-btn {
+  width: 100%;
+  min-height: 40px;
+  border: 1px solid var(--primary-color1);
+  border-radius: var(--radius-sm);
+  background-color: rgba(139, 195, 74, 0.14);
+  color: #ecfccb;
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.log-btn:hover {
+  background-color: rgba(139, 195, 74, 0.28);
+}
+
+.log-btn-exer {
+  border-color: var(--primary-color2);
+  background-color: rgba(3, 169, 244, 0.14);
+  color: #e0f2fe;
+}
+
+.log-btn-exer:hover {
+  background-color: rgba(3, 169, 244, 0.28);
+}
+
+/* Daily Nutrition & Exercise Summary */
+.daily-summary {
+  background-color: var(--surface-card);
+  border: 1px solid var(--surface-border);
+  border-radius: var(--radius-md);
+  padding: 1.25rem;
+  margin: 1.5rem auto;
+  max-width: 960px;
+  width: 100%;
+}
+
+.summary-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.summary-header h2 {
+  font-family: var(--heading-font);
+  font-size: 1.2rem;
+  color: var(--accent-color1);
+}
+
+.summary-counts {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.summary-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+  gap: 0.75rem;
+}
+
+.summary-stat {
+  background-color: #18181b;
+  border: 1px solid var(--surface-border);
+  border-radius: var(--radius-sm);
+  padding: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.summary-stat.stat-food {
+  border-color: var(--primary-color1);
+}
+
+.summary-stat.stat-exercise {
+  border-color: var(--primary-color2);
+}
+
+.summary-stat.stat-net {
+  border-color: var(--secondary-color1);
+}
+
+.summary-stat-label {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.summary-stat-value {
+  font-size: 1.15rem;
+  color: var(--accent-color1);
+  font-variant-numeric: tabular-nums;
+}
+
+.summary-note {
+  margin-top: 0.75rem;
+  font-size: 0.82rem;
+  color: #fde68a;
+}
+
+.summary-entries {
+  margin-top: 0.9rem;
+  border-top: 1px solid var(--surface-border);
+  padding-top: 0.75rem;
+}
+
+.summary-entries summary {
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #7dd3fc;
+}
+
+.summary-log-list {
+  list-style: none;
+  margin-top: 0.65rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.summary-log-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.45rem 0.65rem;
+  background-color: #18181b;
+  border-radius: var(--radius-sm);
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.summary-remove-btn {
+  min-height: 32px;
+  padding: 0.25rem 0.6rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid #ef4444;
+  background: transparent;
+  color: #fca5a5;
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+
+.summary-remove-btn:hover {
+  background-color: rgba(239, 68, 68, 0.2);
+}
+
 @keyframes shimmer {
   0% { background-position: 200% 0; }
   100% { background-position: -200% 0; }

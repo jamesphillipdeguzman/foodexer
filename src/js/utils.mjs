@@ -11,18 +11,14 @@ export function qs(selector, parent = document) {
 export function getLocalStorage(key) {
     const storedData = localStorage.getItem(key);
     if (!storedData) {
-        console.warn("No data found in local storage");
         return null;
     }
 
     try {
         return JSON.parse(storedData);
-
-    } catch (error) {
-        // console.error(`Error parsing JSON for key: ${key}`, error);
+    } catch {
         return null;
     }
-
 }
 // save data to local storage
 export function setLocalStorage(key, data) {
@@ -101,7 +97,7 @@ export function setCachedResponse(key, data) {
     }
 }
 
-export function debounce(fn, delayMs = 350) {
+export function debounce(fn, delayMs = 300) {
     let timerId;
     return (...args) => {
         clearTimeout(timerId);
@@ -109,18 +105,22 @@ export function debounce(fn, delayMs = 350) {
     };
 }
 
-export let isLocalJson;
+export let isLocalJson = false;
 export function checkIsLocalJsonState() {
     const testBox = document.querySelector(".test-box");
-    if (testBox && !import.meta.env.DEV) {
-        testBox.style.display = "none";
+    if (!import.meta.env.DEV) {
+        isLocalJson = false;
+        if (testBox) {
+            testBox.remove();
+        }
+        return;
     }
 
     let storedIsLocalJson = getLocalStorage("isLocalJson");
 
-    // If the value exists, use it; otherwise, default to true
+    // In dev mode, default to false unless explicitly enabled
     if (storedIsLocalJson === null || storedIsLocalJson === undefined) {
-        isLocalJson = true; // Default to true
+        isLocalJson = false;
         setLocalStorage("isLocalJson", isLocalJson);
     } else {
         isLocalJson = Boolean(storedIsLocalJson);
@@ -146,16 +146,10 @@ export function checkIsLocalJsonState() {
 }
 
 export function getIsLocalJsonFromStorage() {
-
-    let storedIsLocalJson = localStorage.getItem("isLocalJson");
-
-    // If it's not found in localStorage, default to true
-    if (storedIsLocalJson === null) {
-        storedIsLocalJson = true;  // Default to true
-        localStorage.setItem("isLocalJson", storedIsLocalJson);
+    if (!import.meta.env.DEV) {
+        return false;
     }
-
-    return storedIsLocalJson === "true"; // Return boolean value
+    return localStorage.getItem("isLocalJson") === "true";
 }
 
 
@@ -208,32 +202,20 @@ export function loadCarouselSlider() {
     }
 
     function showSlide(index) {
-        // // debugger;
-        console.log("slideIndex", index);
-        console.log("slideLength: ", slides.length);
-
         if (index >= slides.length) {
-            // Loop back to the first slide
             slideIndex = 0;
         } else if (index < 0) {
-            // Go to the last slide
             slideIndex = slides.length - 1;
         } else {
-            slideIndex = index; // Valid index within bounds
+            slideIndex = index;
         }
 
-        // First, hide the slides
         slides.forEach(slide => {
             slide.classList.remove("displaySlide");
         });
 
-        // Add the displaySlide class to the active slide
         slides[slideIndex].classList.add("displaySlide");
-
-
     }
-
-    console.log("Slides: ", slides);
 
     function prevSlide() {
         // Move to the previous slide
