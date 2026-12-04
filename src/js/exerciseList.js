@@ -354,28 +354,24 @@ exerciseContainer?.addEventListener("pointerleave", (event) => {
 exerciseContainer?.addEventListener("click", async (event) => {
   const mediaBtn = event.target.closest(".media-toggle-btn");
   if (mediaBtn) {
-    const card = mediaBtn.closest(".exercise-media-wrap");
-    const img = card?.querySelector("img[data-frame-1]");
-    if (!card || !img) {
+    const wrap = mediaBtn.closest(".exercise-media-wrap");
+    const img = wrap?.querySelector("img");
+    const frame0 = img?.dataset.frame0 || img?.src;
+    const frame1 = img?.dataset.frame1;
+    if (!wrap || !img || !frame1) {
       return;
     }
-    preloadFrame(img.dataset.frame1);
+    preloadFrame(frame1);
     const isPressed = mediaBtn.getAttribute("aria-pressed") === "true";
-    if (prefersReducedMotion()) {
-      const nextSecond = !isPressed;
-      img.src = nextSecond ? img.dataset.frame1 : img.dataset.frame0;
-      mediaBtn.setAttribute("aria-pressed", String(nextSecond));
-      mediaBtn.textContent = nextSecond ? "Start Pose" : "End Pose";
-      return;
-    }
     if (isPressed) {
       mediaBtn.setAttribute("aria-pressed", "false");
       mediaBtn.textContent = "Animate";
-      stopFrameAnimation(card, true);
+      stopFrameAnimation(wrap, true);
+      img.src = frame0;
     } else {
       mediaBtn.setAttribute("aria-pressed", "true");
       mediaBtn.textContent = "Stop";
-      startFrameAnimation(card, true);
+      startFrameAnimation(wrap, true);
     }
     return;
   }
