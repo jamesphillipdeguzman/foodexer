@@ -1,16 +1,23 @@
 document.addEventListener("DOMContentLoaded", () => {
   function hamburgerMenuToggle() {
-    // debugger;
-
-    // Hamburger menu click event
     const hamburgerBtn = document.querySelector("#menu");
-    const navigationBtn = document.querySelector(".navlinks ul");
+    const navigationList = document.querySelector(".navlinks ul");
 
-    if (hamburgerBtn && navigationBtn) {
+    if (hamburgerBtn && navigationList) {
+      hamburgerBtn.setAttribute("aria-expanded", "false");
       hamburgerBtn.addEventListener("click", () => {
-        // console.log("hamburger clicked!");
-        hamburgerBtn.classList.toggle("open");
-        navigationBtn.classList.toggle("open");
+        const isOpen = hamburgerBtn.classList.toggle("open");
+        navigationList.classList.toggle("open", isOpen);
+        hamburgerBtn.setAttribute("aria-expanded", String(isOpen));
+      });
+
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && navigationList.classList.contains("open")) {
+          hamburgerBtn.classList.remove("open");
+          navigationList.classList.remove("open");
+          hamburgerBtn.setAttribute("aria-expanded", "false");
+          hamburgerBtn.focus();
+        }
       });
     }
   }
@@ -91,17 +98,8 @@ document.addEventListener("DOMContentLoaded", () => {
     return urlParams.get("userId"); // Return user ID from query string, if it exists
   }
 
-  // Function to log all access times and user IDs
   function logLastAccess() {
-    const accessTimes = JSON.parse(localStorage.getItem("accessTimes")) || [];
-
-    if (accessTimes.length > 0) {
-      accessTimes.forEach((entry, index) => {
-        // console.log(`Access #${index + 1}: ${entry.dateTime}, User ID: ${entry.userId}`);
-      });
-    } else {
-      // console.log('This is your first visit.');
-    }
+    return JSON.parse(localStorage.getItem("accessTimes")) || [];
   }
 
   hamburgerMenuToggle();

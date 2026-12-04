@@ -1,69 +1,13 @@
-import { fetchFoodData, fetchFoodAPI } from "./food.mjs";
-import { fetchExerciseData, fetchExerciseAPI } from "./exercise.mjs";
-import { checkIsLocalJsonState, getIsLocalJsonFromStorage, qs, getLocalStorage, setLocalStorage } from "./utils.mjs";
+import {
+  checkIsLocalJsonState,
+  qs,
+  getLocalStorage,
+  setLocalStorage,
+} from "./utils.mjs";
 
-
-// export const chooseActivity = qs("#choose-activity");
-export const myActivity = qs("pre");
-// Local JSON data (cached for testing purposes)
-export let fetchedData = qs(".fetched-data");
-// Update the URL query string without reloading the page
 export const currentUrl = new URL(window.location.href);
-// Update global variable for activity
-export let activity = "";
 
-
-
-let localjsonStatus = qs("#localjson-status");
-
-let isLocalJson = getIsLocalJsonFromStorage();
-
-export function handleCardClick(isLocalJson) {
-  console.log("isLocalJson: ", isLocalJson);
-
-  // Use the global `isLocalJson` directly inside this function
-  const localjsonStatus = qs("#localjson-status");
-
-
-  // Update display with status of isLocalJson
-  if (localjsonStatus) {
-    localjsonStatus.textContent = "isLocalJson: " + isLocalJson;
-  }
-
-  const cardContainer = qs("#card-container");
-
-
-
-  function cardClickHandler(event) {
-    // debugger;
-    // Checked which card was clicked
-    const clickedCard = event.target.closest('.food-card, .exer-card');
-    activity = clickedCard.dataset.category;
-
-    if (clickedCard && clickedCard.dataset && clickedCard.dataset.category) {
-
-      if (activity === "food" && isLocalJson) {
-        fetchFoodData();
-      } else if (activity === "food" && !isLocalJson) {
-        fetchFoodAPI();
-      } else if (activity === "exercise" && isLocalJson) {
-        fetchExerciseData();
-      } else if (activity === "exercise" && !isLocalJson) {
-        fetchExerciseAPI();
-      }
-    } else {
-      console.error("No card clicked or incorrect element");
-    }
-
-  }
-
-  if (cardContainer) {
-    // Add the event listener for card clicks
-    cardContainer.removeEventListener("click", cardClickHandler); // Remove any existing listeners first
-    cardContainer.addEventListener("click", cardClickHandler);
-  }
-
-}
+const localjsonStatus = qs("#localjson-status");
 
 
 // Check if signup email exists in local storage
@@ -130,12 +74,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // Testing for local json data and external API
   if (localjsonStatus) {
     checkIsLocalJsonState();
-  } else {
-    console.warn("localjsonStatus element not found");
   }
-
-  // Call the function to handle card clicks
-  handleCardClick(isLocalJson);
 
 
 

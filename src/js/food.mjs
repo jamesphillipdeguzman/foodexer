@@ -1,193 +1,95 @@
-// food.mjs
-// Contains both local JSON and External APIs
-// Local JSON: 1) fetchFoodData 2) fetchRecipeData
-// External APIs 1) fetchFoodAPI 2) fetchRecipeAPI
+// food.mjs - Handles local JSON fixtures and proxied Food API requests with caching & abort support.
 
-import { fetchedData, handleCardClick } from "./app.mjs";
-import { getLocalStorage, setLocalStorage } from "./utils.mjs";
+import { getCachedResponse, setCachedResponse } from "./utils.mjs";
 
-// Global timeout Id that can be cleared each time
-let timeoutId;
-// This function grabs the the food local json data asynchronously
-const myActivity = document.querySelector("pre");
-export async function fetchFoodData() {
-  // debugger;
-  if (myActivity) {
+const FOOD_CACHE_TTL_MS = 5 * 60 * 1000;
 
-    myActivity.innerHTML = "";
-
-    timeoutId = setTimeout(() => {
-      myActivity.innerHTML = `Loading food json...`;
-    }, 500);
-
+export async function fetchFoodData(signal) {
+  const cached = getCachedResponse("food_local", FOOD_CACHE_TTL_MS);
+  if (cached) {
+    return cached;
   }
 
-
-  try {
-
-    // Local json for food
-    let url = "/json/food.json";
-    // Convert promise to a response object
-    const response = await fetch(url);
-
-    // Check if response returned between 200-299, otherwise, throw error of "Data not found"
-    if (response.ok) {
-      const data = await response.json();
-      const foodData = data;
-      // Display it in the console
-      // alert(foodData);
-      // debugger;
-      console.log("FoodData: ", foodData);
-      // Only run this if food key was not found in localstorage
-      if (!getLocalStorage("foodLocal") || getLocalStorage("foodLocal").length === 0) {
-        setLocalStorage("foodLocal", foodData);
-
-      }
-
-      clearTimeout(timeoutId);
-      if (myActivity) {
-        myActivity.innerHTML = "";
-        // Display results on the HTML page
-        myActivity.innerHTML = JSON.stringify(foodData, null, 2);
-      }
-
-      // Determine if local data or API was fetched
-      // fetchedData.textContent = "You fetched a local JSON data";
-    } else {
-      console.log("Data not found");
-    }
-    // Catch other errors here...
-  } catch (error) {
-    console.log(`Error: ${error.message}`);
+  const response = await fetch("/json/food.json", { signal });
+  if (!response.ok) {
+    throw new Error(`Failed to load local food data (${response.status})`);
   }
 
+  const data = await response.json();
+  setCachedResponse("food_local", data);
+  return data;
 }
 
-// List of Third-Party APIs from https://rapidapi.com/
-
-// Async function to fetch JSON and display the food content
-export async function fetchFoodAPI() {
-  if (myActivity) {
-    myActivity.textContent = "";
-
-    timeoutId = setTimeout(() => {
-      myActivity.textContent = "Loading food API...";
-    }, 500);
+export async function fetchFoodAPI(query = "", signal) {
+  const normalizedQuery = String(query || "").trim().toLowerCase();
+  const cacheKey = `food_api_${normalizedQuery || "default"}`;
+  const cached = getCachedResponse(cacheKey, FOOD_CACHE_TTL_MS);
+  if (cached) {
+    return cached;
   }
 
-  try {
-    const response = await fetch("/api/food/search");
+  const params = new URLSearchParams();
+  if (normalizedQuery) {
+    params.set("query", normalizedQuery);
+  }
+  const url = params.toString()
+    ? `/api/food/search?${params.toString()}`
+    : "/api/food/search";
+
+  const response = await fetch(url, { signal });
+  if (response.status === 429) {
+    throw new Error("Rate limit reached. Please wait a moment and try again.");
+  }
+  if (!response.ok) {
+    throw new Error(`Food API request failed (${response.status})`);
+  }
+
+  const data = await response.json();
+  setCachedResponse(cacheKey, data);
+  return data;
+}
+
+export async function fetchRecipeData(foodId, signal) {
+  let recipes = getCachedResponse("recipes_local", FOOD_CACHE_TTL_MS);
+  if (!recipes) {
+    const response = await fetch("/json/recipe.json", { signal });
     if (!response.ok) {
-      throw new Error(`Food API error (${response.status})`);
+      throw new Error(`Failed to load local recipe data (${response.status})`);
     }
-    const foodResult = await response.json();
-
-    if (!getLocalStorage("foodAPI") || getLocalStorage("foodAPI").length === 0) {
-      setLocalStorage("foodAPI", foodResult);
-    }
-
-    clearTimeout(timeoutId);
-    if (myActivity) {
-      myActivity.textContent = JSON.stringify(foodResult, null, 2);
-    }
-    return foodResult;
-  } catch (error) {
-    clearTimeout(timeoutId);
-    if (myActivity) {
-      myActivity.textContent = `Error: ${error.message}`;
-    }
-    return null;
+    recipes = await response.json();
+    setCachedResponse("recipes_local", recipes);
   }
+
+  const targetId = Number.parseInt(foodId, 10);
+  const match = Array.isArray(recipes)
+    ? recipes.find((recipe) => Number.parseInt(recipe.id, 10) === targetId)
+    : null;
+
+  if (!match) {
+    throw new Error("Recipe details were not found.");
+  }
+  return match;
 }
 
-
-// This function grabs the the food local json data asynchronously
-
-export async function fetchRecipeData(foodId) {
-  if (myActivity) {
-    myActivity.textContent = "";
-
-    timeoutId = setTimeout(() => {
-      myActivity.textContent = "Loading recipe json...";
-    }, 500);
+export async function fetchRecipeAPI(foodId, signal) {
+  const cacheKey = `recipe_api_${foodId}`;
+  const cached = getCachedResponse(cacheKey, FOOD_CACHE_TTL_MS);
+  if (cached) {
+    return cached;
   }
 
-
-  try {
-
-    // Local json for food
-    let url = "/json/recipe.json";
-    // Convert promise to a response object
-    const response = await fetch(url);
-
-    // Check if response returned between 200-299, otherwise, throw error of "Data not found"
-    if (response.ok) {
-      const data = await response.json();
-      const recipeData = data;
-      // Display it in the console
-      // alert(recipeData);
-      // debugger;
-      console.log("RecipeData: ", recipeData);
-      // Find the recipe with a matching id
-      const matchingRecipe = recipeData.find(recipe => parseInt(foodId) === recipe.id);
-
-      // If matching recipe is found, save it to localStorage
-      if (matchingRecipe && (!getLocalStorage("recipeLocal") || getLocalStorage("recipeLocal").length === 0)) {
-        setLocalStorage("recipeLocal", matchingRecipe);
-      } else {
-        setLocalStorage("recipeLocal", matchingRecipe);
-      }
-
-      clearTimeout(timeoutId);
-      if (myActivity) {
-        myActivity.innerHTML = "";
-        // Display results on the HTML page
-        myActivity.innerHTML = JSON.stringify(recipeData, null, 2);
-      }
-
-      // Determine if local data or API was fetched
-      // fetchedData.textContent = "You fetched a local json data";
-    } else {
-      console.log("Data not found");
-    }
-    // Catch other errors here...
-  } catch (error) {
-    console.log(`Error: ${error.message}`);
+  const response = await fetch(
+    `/api/food/recipe?id=${encodeURIComponent(foodId)}`,
+    { signal }
+  );
+  if (response.status === 429) {
+    throw new Error("Rate limit reached. Please wait a moment and try again.");
+  }
+  if (!response.ok) {
+    throw new Error(`Recipe API request failed (${response.status})`);
   }
 
-}
-
-
-// Async function to fetch JSON and display the recipe information
-export async function fetchRecipeAPI(foodId) {
-  if (myActivity) {
-    myActivity.textContent = "";
-    timeoutId = setTimeout(() => {
-      myActivity.textContent = "Loading food recipe API...";
-    }, 500);
-  }
-
-  try {
-    const response = await fetch(
-      `/api/food/recipe?id=${encodeURIComponent(foodId)}`
-    );
-    if (!response.ok) {
-      throw new Error(`Recipe API error (${response.status})`);
-    }
-    const recipeResult = await response.json();
-
-    setLocalStorage("recipeAPI", recipeResult);
-
-    clearTimeout(timeoutId);
-    if (myActivity) {
-      myActivity.textContent = JSON.stringify(recipeResult, null, 2);
-    }
-    return recipeResult;
-  } catch (error) {
-    clearTimeout(timeoutId);
-    if (myActivity) {
-      myActivity.textContent = `Error: ${error.message}`;
-    }
-    return null;
-  }
+  const data = await response.json();
+  setCachedResponse(cacheKey, data);
+  return data;
 }

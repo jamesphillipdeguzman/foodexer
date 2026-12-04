@@ -1,244 +1,194 @@
 .intro-food {
   display: flex;
   flex-direction: column;
-  align-self: center;
-}
-
-.intro-food img {
-  align-self: center;
-}
-
-.food-card {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
-  gap: 10px;
-  outline: none;
-  background-color: rgba(0, 0, 0, 0.9);
-  max-width: 100vw;
-  width: 100%;
-}
-
-.food-items {
-  display: flex;
-  flex-direction: column;
   align-items: center;
-  justify-items: center;
-  list-style-type: none;
-  max-width: 100vw;
-  width: 90%;
-  /* Remove max-width to avoid conflict */
-  padding: 1rem;
-  margin: 0 auto;
-  text-align: center;
-  color: white;
-}
-
-.food-items img {
-  margin-top: 2rem;
-  transition:
-    transform 0.3s ease,
-    box-shadow 0.3s ease;
-  /* Fixed the transition syntax */
-}
-
-.food-items img:hover {
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.6);
-  transform: scale(1.01);
 }
 
 .food-box {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  margin: 0 auto;
-  margin-bottom: 2rem;
+  gap: 0.75rem;
+  margin: 0 auto 1.5rem;
+  padding: 1.25rem;
+  background-color: var(--surface-card);
+  border: 1px solid var(--surface-border);
+  border-radius: var(--radius-md);
+  max-width: 760px;
 }
 
 .food-button {
-  display: flex;
-  /* Use flexbox layout */
+  display: inline-flex;
   align-items: center;
-  /* Vertically center the items */
   justify-content: center;
-  /* Horizontally center the content */
-  padding: 10px 20px;
-  /* Add padding around the button */
-  background-color: #007bff;
-  /* Example background color */
-  color: white;
-  /* Text color */
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0.65rem 1.35rem;
+  background-color: var(--primary-color1-dark);
+  color: #ffffff;
   border: none;
-  /* Remove the border */
-  border-radius: 5px;
-  /* Optional rounded corners */
-  font-size: 16px;
-  /* Button text font size */
+  border-radius: var(--radius-sm);
+  font-size: 1rem;
+  font-weight: 600;
+  white-space: nowrap;
   cursor: pointer;
-  /* Pointer cursor on hover */
+  transition: background-color 0.2s ease;
 }
 
-/* BUTTON arrow style */
+.food-button:hover:not(:disabled) {
+  background-color: #33691e;
+}
+
+.food-button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
 .food-button .arrow-right-fill {
-  margin-left: 8px;
-  /* Add space between the text and the arrow */
   width: 16px;
-  /* Set a size for the arrow */
   height: 16px;
-  /* Set a size for the arrow */
-  transition: transform 0.3s ease;
-  /* Optional: smooth hover animation */
+  transition: transform 0.2s ease;
 }
 
-/* Optional: hover effect */
 .food-button:hover .arrow-right-fill {
   transform: translateX(3px);
-  /* Add a small movement on hover */
 }
 
-/* Dynamic RECIPE Modal */
+.food-prompt {
+  color: #fde047;
+  font-size: 0.95rem;
+  text-align: center;
+}
+
+.food-card {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 1rem;
+  list-style: none;
+  width: 100%;
+  padding: 0;
+}
+
+.food-items {
+  list-style: none;
+}
+
+.card-trigger {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  height: 100%;
+  padding: 1rem;
+  background-color: var(--surface-card);
+  border: 1px solid var(--surface-border);
+  border-radius: var(--radius-md);
+  color: var(--accent-color1);
+  text-align: center;
+  cursor: pointer;
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.card-trigger:hover {
+  transform: translateY(-2px);
+  border-color: var(--primary-color1);
+}
+
+.card-trigger img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+}
+
+.card-title {
+  font-weight: 600;
+  font-size: 1rem;
+  line-height: 1.4;
+}
+
+/* Recipe Modal */
 .modal {
   display: none;
   position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  inset: 0;
   z-index: 9999;
-  width: 100%;
-  height: 100%;
-  overflow: auto;
-  background-color: rgba(0, 0, 0, 0.5);
-  padding-top: 50px;
-  /* display: flex;
-  justify-content: center;
-  align-items: center; */
+  overflow-y: auto;
+  background-color: rgba(0, 0, 0, 0.72);
+  padding: 1.5rem 1rem;
 }
 
 .modal-content {
-  background-color: #fefefe;
+  background-color: #ffffff;
+  color: #18181b;
   margin: 0 auto;
-  padding: 30px;
-  border: 1px solid #888;
-  width: 80%;
-  max-width: 600px;
-  box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.4);
-  border-radius: 8px;
-  line-height: 1.5;
-  color: #333;
+  padding: 1.5rem;
+  border-radius: var(--radius-md);
+  width: 100%;
+  max-width: 640px;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45);
+  line-height: 1.6;
+  position: relative;
 }
 
 .close-btn {
-  color: #aaa;
-  float: right;
-  font-size: 25px;
-  font-weight: bold;
+  position: sticky;
   top: 0;
-}
-
-.close-btn:hover,
-.close-btn:focus {
-  color: black;
-  text-decoration: none;
+  float: right;
+  min-width: 44px;
+  min-height: 44px;
+  border: 1px solid #e4e4e7;
+  border-radius: var(--radius-sm);
+  background: #ffffff;
+  color: #18181b;
+  font-size: 1.5rem;
+  line-height: 1;
   cursor: pointer;
 }
 
-#recipeTitle {
-  width: 100%;
-  height: auto;
-  margin-bottom: 15px;
+.close-btn:hover {
+  background-color: #f4f4f5;
+}
+
+#recipeTitle h2 {
+  font-family: var(--heading-font);
+  font-size: 1.35rem;
+  margin-bottom: 1rem;
+  padding-right: 3rem;
 }
 
 #recipeImage {
   width: 100%;
-  height: auto;
-  margin-bottom: 15px;
-  border-radius: 5px;
+  max-height: 320px;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+  margin-bottom: 1rem;
+}
+
+.recipe-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0.5rem;
+  background-color: #f4f4f5;
+  padding: 0.75rem;
+  border-radius: var(--radius-sm);
+  margin-bottom: 1rem;
+  font-size: 0.9rem;
 }
 
 #recipeSummary {
-  font-size: 1rem;
-  margin-bottom: 20px;
+  font-size: 0.95rem;
+  margin-bottom: 1rem;
 }
 
-#ingredientList {
-  list-style-type: none;
-  padding-left: 0;
-  margin-bottom: 20px;
-}
-
-#ingredientList li {
-  margin: 5px 0;
-}
-
+#ingredientList,
 #recipeInstruction {
-  font-size: 1rem;
-  margin-top: 10px;
-  padding-left: 20px;
+  padding-left: 1.25rem;
+  margin: 0.5rem 0 1rem;
 }
 
+#ingredientList li,
 #recipeInstruction li {
-  margin: 8px 0;
-}
-
-.food-button {
-  padding: 0.8rem 1.5rem;
-  background-color: #007bff;
-  color: white;
-  border: none;
-  border-radius: 5px;
-  font-size: 1rem;
-  cursor: pointer;
-  transition: background-color 0.3s ease;
-}
-
-.food-button:hover {
-  background-color: #0056b3;
-}
-
-.food-prompt {
-  color: yellow;
-  margin: 1rem;
-}
-
-
-
-
-@media all and (max-width: 600px) {
-  .food-card {
-    display: grid;
-    grid-template-columns: 1fr;
-  }
-
-  .food-card img {
-    max-width: 100vw;
-    width: 300px;
-  }
-
-  .wf-images img {
-    height: auto;
-    width: 300px;
-  }
-
-}
-
-@media all and (max-width: 304px) {
-  .sitemap-details {
-    font-size: 0.8rem;
-  }
-
-  .sitemap-details h2 {
-    margin-top: 3rem;
-  }
-
-  .wf-images img {
-    height: auto;
-    width: 150px;
-  }
-}
-
-@media all and (max-width:200px) {
-  .wf-images img {
-    height: auto;
-    width: 100px;
-  }
+  margin: 0.35rem 0;
 }

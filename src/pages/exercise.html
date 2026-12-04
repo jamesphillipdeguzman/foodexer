@@ -3,23 +3,22 @@
 
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>FoodExer | Exercise</title>
-  <meta name="description" content="Food and exercise web app">
+  <meta name="description" content="Explore exercises by body part, target muscle, and equipment on FoodExer">
   <meta name="author" content="James Phillip K. De Guzman">
-  <!-- OGP -->
   <meta property="og:title" content="FoodExer web app">
   <meta property="og:description" content="Web app for healthy food and simple exercise routines">
   <meta property="og:image"
     content="https://raw.githubusercontent.com/jamesphillipdeguzman/foodexer/refs/heads/main/src/public/assets/icons/foodexer-logo2.png">
-  <meta property="og:url" content="https://foodexer.netlify.app/">
+  <meta property="og:url" content="https://foodexer.vercel.app/pages/exercise.html">
   <meta property="og:type" content="website">
-  <meta property="og:site-name" content="FoodExer">
-  <!-- Consolidated Google Fonts Link -->
+  <meta property="og:site_name" content="FoodExer">
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
-    href="https://fonts.googleapis.com/css2?family=Merriweather+Sans:ital,wght@0,300..800;1,300..800&family=Roboto:ital,wght@0,100..900;1,100..900&family=Bebas+Neue&family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&family=Roboto:wght@400;500;700&display=swap"
     rel="stylesheet">
 
   <link rel="stylesheet" href="../css/base.css">
@@ -33,14 +32,30 @@
 
 <body>
   <header id="main-header">
-    <div class="navlinks">
-      <ul>
-        <li><a href="../pages/about.html">About</a></li>
-        <li><a href="../pages/site.html">Site Map</a></li>
-        <li><a href="../pages/attribution.html">Attributions</a></li>
-      </ul>
-      <button id="menu" aria-label="menu"></button>
+    <div class="wrapper">
+      <div class="logo-container" id="logo-container">
+        <div class="logo-image">
+          <a href="/index.html" id="home-link" aria-label="FoodExer Home">
+            <img id="logo" src="/assets/icons/foodexer-logo2.webp" alt="FoodExer logo" width="50" height="50">
+          </a>
+          <div class="logo-text"><span class="highlight">FoodExer</span></div>
+        </div>
+      </div>
+
+      <nav class="navlinks" aria-label="Primary navigation">
+        <ul id="primary-nav">
+          <li><a href="/index.html">Home</a></li>
+          <li><a href="/pages/food.html">Food</a></li>
+          <li><a href="/pages/exercise.html" aria-current="page">Exercise</a></li>
+          <li><a href="/pages/about.html">About</a></li>
+          <li><a href="/pages/site.html">Site Map</a></li>
+          <li><a href="/pages/attribution.html">Attributions</a></li>
+        </ul>
+        <button id="menu" type="button" aria-label="Toggle navigation menu" aria-controls="primary-nav"
+          aria-expanded="false"></button>
+      </nav>
     </div>
+
     <div class="test-box">
       <span id="localjson-status"></span>
       <div class="toggle-me">
@@ -54,7 +69,6 @@
     <section class="exercise">
       <div class="intro-exercise">
         <h1 class="sticker">Exercise for a Stronger You</h1>
-        <br><br>
         <p class="welcome">
           At FoodExer, we believe that exercise is key to a balanced
           lifestyle. Whether you're looking to build strength, improve
@@ -63,43 +77,52 @@
         </p>
 
         <img class="hero" src="/assets/images/pexels-karolina-grabowska-4397841.webp"
-          alt="Photo credits by Karolina Grabowska" height="400" width="800">
+          alt="Fitness workout by Karolina Grabowska" height="400" width="800">
       </div>
-      <p class="welcome">
-        Select an exercise routine to kickstart your fitness journey
+
+      <p class="welcome intro-subtitle">
+        Select a body part or filter exercises to kickstart your fitness journey
       </p>
-      <div class="exercise-box">
 
-        <span class="exercise-label">Select a body part to focus on:</span>
-        <select id="bodyPartSelect">
-          <option value="">-- Select a body part --</option>
-          <option value="back">Back</option>
-          <option value="cardio">Cardio</option>
-          <option value="chest">Chest</option>
-          <option value="lower arms">Lower arms</option>
-          <option value="lower legs">Lower legs</option>
-          <option value="neck">Neck</option>
-          <option value="shoulders">Shoulders</option>
-          <option value="upper arms">Upper arms</option>
-          <option value="upper legs">Upper legs</option>
-          <option value="waist">Waist</option>
-        </select>
-        <button id="fetchExercise" class="exercise-button">Show Exercise
-          <img class="arrow-right-fill" src="/assets/icons/arrow-right-fill.svg" alt="arrow-right-fill">
-        </button>
-        <span id="exercisePrompt" class="exercise-prompt"></span>
-        <span class="fetched-data"></span>
+      <div class="exercise-box">
+        <label for="bodyPartSelect" class="exercise-label">Select a body part to focus on:</label>
+        <div class="search-controls">
+          <select id="bodyPartSelect">
+            <option value="">All / Select a body part</option>
+            <option value="back">Back</option>
+            <option value="cardio">Cardio</option>
+            <option value="chest">Chest</option>
+            <option value="lower arms">Lower arms</option>
+            <option value="lower legs">Lower legs</option>
+            <option value="neck">Neck</option>
+            <option value="shoulders">Shoulders</option>
+            <option value="upper arms">Upper arms</option>
+            <option value="upper legs">Upper legs</option>
+            <option value="waist">Waist</option>
+          </select>
+
+          <label for="exerciseSearchInput" class="sr-only">Filter exercises</label>
+          <input type="search" id="exerciseSearchInput" placeholder="Filter by name, muscle, equipment..."
+            autocomplete="off">
+
+          <button id="fetchExercise" type="button" class="exercise-button">
+            Show Exercise
+            <img class="arrow-right-fill" src="/assets/icons/arrow-right-fill.svg" alt="" width="16" height="16">
+          </button>
+        </div>
+        <span id="exercisePrompt" class="exercise-prompt" role="status" aria-live="polite"></span>
       </div>
 
-      <!-- This is where the exercise cards will be inserted -->
-      <div id="exercise-container"></div>
+      <ul id="exercise-container" class="exercise-card" aria-label="Exercise results"></ul>
 
       <!-- Exercise Modal -->
-      <div id="exerciseModal" class="modal">
+      <div id="exerciseModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="exerciseTitle"
+        aria-hidden="true">
         <div class="modal-content">
-          <div id="closeModal" class="close-btn">&times;</div>
-          <div id="exerciseTitle">Exercise Title</div>
-          <img id="exerciseImage" src="" alt="Exercise image">
+          <button type="button" id="closeModal" class="close-btn" aria-label="Close exercise details">&times;</button>
+          <div id="exerciseTitle"></div>
+          <img id="exerciseImage" src="" alt="Exercise demonstration" loading="lazy">
+          <p id="exerciseMeta"></p>
           <p><strong>Instructions</strong></p>
           <ol id="exerciseInstruction"></ol>
         </div>
@@ -108,6 +131,11 @@
   </main>
 
   <footer class="myfooter" id="main-footer">
+    <div class="footer-wrapper">
+      <div class="footer-text">
+        ©James Phillip K. De Guzman | BYU-Idaho | WDD 330 - Winter Semester
+      </div>
+    </div>
     <div class="mysite">
       FoodExer &copy;
       <span class="currentyear"></span>

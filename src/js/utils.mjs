@@ -65,33 +65,49 @@ export function renderListWithTemplate(
 
 
 
-async function loadTemplate(path) {
+// In-memory TTL cache for API responses (respects short-lived caching rules)
+const responseCache = new Map();
 
-    const res = await fetch(path);
-    const template = await res.text();
-    return template;
+export function getCachedResponse(key, ttlMs = 5 * 60 * 1000) {
+    const memEntry = responseCache.get(key);
+    if (memEntry && Date.now() - memEntry.timestamp < ttlMs) {
+        return memEntry.data;
+    }
 
+    try {
+        const raw = sessionStorage.getItem(`fx_cache_${key}`);
+        if (!raw) {
+            return null;
+        }
+        const parsed = JSON.parse(raw);
+        if (parsed && Date.now() - parsed.timestamp < ttlMs) {
+            responseCache.set(key, parsed);
+            return parsed.data;
+        }
+        sessionStorage.removeItem(`fx_cache_${key}`);
+    } catch {
+        return null;
+    }
+    return null;
 }
 
-export async function loadHeaderFooter() {
-    // // debugger;
-
-    const headerPath = "/partials/header.html";
-    const footerPath = "/partials/footer.html";
-
-    const headerTemplate = await loadTemplate(headerPath);
-    const headerEl = qs("#main-header");
-    const footerTemplate = await loadTemplate(footerPath);
-    const footerEl = qs("#main-footer");
-
-    renderWithTemplate(headerTemplate, headerEl);
-    renderWithTemplate(footerTemplate, footerEl);
-
-
-
+export function setCachedResponse(key, data) {
+    const entry = { timestamp: Date.now(), data };
+    responseCache.set(key, entry);
+    try {
+        sessionStorage.setItem(`fx_cache_${key}`, JSON.stringify(entry));
+    } catch {
+        // Ignore sessionStorage quota errors
+    }
 }
 
-loadHeaderFooter();
+export function debounce(fn, delayMs = 350) {
+    let timerId;
+    return (...args) => {
+        clearTimeout(timerId);
+        timerId = setTimeout(() => fn(...args), delayMs);
+    };
+}
 
 export let isLocalJson;
 export function checkIsLocalJsonState() {
@@ -106,40 +122,24 @@ export function checkIsLocalJsonState() {
     if (storedIsLocalJson === null || storedIsLocalJson === undefined) {
         isLocalJson = true; // Default to true
         setLocalStorage("isLocalJson", isLocalJson);
+    } else {
+        isLocalJson = Boolean(storedIsLocalJson);
     }
-    // Update display with status of isLocalJson
+
     const localjsonStatus = document.querySelector("#localjson-status");
     if (localjsonStatus) {
-        isLocalJson = storedIsLocalJson;
         localjsonStatus.textContent = "isLocalJson: " + isLocalJson;
     }
 
-
-
-    // Get the checkbox element
-    let checkLocalJson = document.querySelector("#localjson-check");
-
-
+    const checkLocalJson = document.querySelector("#localjson-check");
     if (checkLocalJson) {
-        // Sync checkbox with current state
         checkLocalJson.checked = isLocalJson;
-        if (localjsonStatus) {
-            localjsonStatus.textContent = "isLocalJson: " + isLocalJson;
-        }
-
-        // Listen when the checkbox is ticked or not by the user
         checkLocalJson.addEventListener("click", () => {
-            // Update the isLocalJson state based on the checkbox state
-            isLocalJson = document.querySelector("#localjson-check").checked;
-
-            //Save the updated state to local storage
+            isLocalJson = checkLocalJson.checked;
             setLocalStorage("isLocalJson", isLocalJson);
-            // Update display
             if (localjsonStatus) {
                 localjsonStatus.textContent = "isLocalJson: " + isLocalJson;
             }
-
-            // Refresh the page
             window.location.reload();
         });
     }

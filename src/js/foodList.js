@@ -1,227 +1,297 @@
-// foodList.js
-// List at least 9 data points from the foodAPI
-// 1) title 2) image 3) healthScore 4) pricePerServing 5) readyInMinutes
-// 6) servings 7) summary 8) ingredients 9) instructions
+// foodList.js - Debounced food search, AbortController cancellation, loading/error/retry states, and accessible recipe modal.
+
 import {
   fetchFoodData,
   fetchFoodAPI,
   fetchRecipeData,
   fetchRecipeAPI,
 } from "./food.mjs";
-
 import FoodList from "./foodTemplate.mjs";
-
 import {
-  getLocalStorage,
+  debounce,
   qs,
-  setLocalStorage,
   removeHtmlTags,
   getIsLocalJsonFromStorage,
 } from "./utils.mjs";
-
 import { checkSignup } from "./app.mjs";
 
 const modal = qs("#recipeModal");
 const closeModalBtn = qs("#closeModal");
-// Get the food container where food items will be rendered
 const foodContainer = qs("#food-container");
-let foodPrompt = qs("#foodPrompt");
+const foodPrompt = qs("#foodPrompt");
+const fetchFoodBtn = qs("#fetchFood");
+const searchInput = qs("#foodSearchInput");
+
+const isLocalJson = getIsLocalJsonFromStorage();
+const foodList = new FoodList("food", null, foodContainer);
+
+let listController = null;
+let recipeController = null;
+let activeSearchId = 0;
+let lastQuery = "";
+let lastFocusedEl = null;
 
 function setLabeledText(element, label, value) {
+  if (!element) {
+    return;
+  }
   element.textContent = "";
   const strong = document.createElement("strong");
   strong.textContent = label;
   element.appendChild(strong);
-  element.appendChild(document.createTextNode(` ${value ?? ""}`));
+  element.appendChild(document.createTextNode(` ${value ?? "N/A"}`));
 }
 
-// Close the modal
-closeModalBtn.addEventListener("click", () => {
+function setStatusMessage(message, isError = false, onRetry = null) {
+  if (!foodPrompt) {
+    return;
+  }
+  foodPrompt.textContent = message;
+  foodPrompt.classList.toggle("is-error", isError);
+
+  if (isError && typeof onRetry === "function") {
+    const retryBtn = document.createElement("button");
+    retryBtn.type = "button";
+    retryBtn.className = "retry-button";
+    retryBtn.textContent = "Retry";
+    retryBtn.addEventListener("click", onRetry);
+    foodPrompt.appendChild(document.createTextNode(" "));
+    foodPrompt.appendChild(retryBtn);
+  }
+}
+
+function showLoadingSkeletons(count = 6) {
+  if (!foodContainer) {
+    return;
+  }
+  foodContainer.innerHTML = Array.from({ length: count })
+    .map(
+      () =>
+        '<li class="food-items skeleton-card" aria-hidden="true"><div class="skeleton-img"></div><div class="skeleton-line"></div></li>'
+    )
+    .join("");
+}
+
+function openModal() {
+  if (!modal) {
+    return;
+  }
+  modal.style.display = "block";
+  modal.setAttribute("aria-hidden", "false");
+  closeModalBtn?.focus();
+}
+
+function closeModal() {
+  if (!modal) {
+    return;
+  }
   modal.style.display = "none";
-});
+  modal.setAttribute("aria-hidden", "true");
+  lastFocusedEl?.focus();
+}
+
+closeModalBtn?.addEventListener("click", closeModal);
 
 window.addEventListener("click", (event) => {
   if (event.target === modal) {
-    modal.style.display = "none";
+    closeModal();
   }
 });
 
-let isLocalJson = getIsLocalJsonFromStorage();
-let isFoodDataFetched = false; // Avoid user from fetching API repeatedly
-
-// Capture the recipe Id here when user clicked on the recipe image
-foodContainer.addEventListener("click", async (event) => {
-  let recipe = "";
-
-  const clickedEl = event.target;
-  if (clickedEl) {
-    isFoodDataFetched = false;
-
-    if (clickedEl.tagName === "IMG" && clickedEl.id) {
-      const foodId = clickedEl.id;
-      try {
-        // Pass in the food item id to fetch the recipe information
-        if (isLocalJson) {
-          await fetchRecipeData(foodId);
-          recipe = getLocalStorage("recipeLocal");
-        } else {
-          const fetchedRecipe = await fetchRecipeAPI(foodId);
-          setLocalStorage("recipeAPI", fetchedRecipe);
-          recipe = getLocalStorage("recipeAPI");
-        }
-      } catch {
-        return;
-      }
-
-      if (recipe) {
-        const titleEl = qs("#recipeTitle");
-        titleEl.textContent = "";
-        const heading = document.createElement("h1");
-        heading.textContent = recipe.title || "";
-        titleEl.appendChild(heading);
-
-        qs("#recipeImage").src = recipe.image || "";
-        setLabeledText(qs("#healthScore"), "Health Score:", recipe.healthScore);
-        setLabeledText(
-          qs("#pricePerServing"),
-          "Price per Serving:",
-          recipe.pricePerServing
-        );
-        setLabeledText(
-          qs("#readyInMinutes"),
-          "Ready in Minutes:",
-          recipe.readyInMinutes
-        );
-        setLabeledText(qs("#servings"), "Servings:", recipe.servings);
-
-        const cleanedSummary = removeHtmlTags(recipe.summary);
-        const summaryEl = qs("#recipeSummary");
-        summaryEl.textContent = "";
-        summaryEl.appendChild(document.createElement("br"));
-        setLabeledText(summaryEl, "Summary:", cleanedSummary);
-
-        // qs("#recipeInstruction").textContent = recipe.instructions;
-        // debugger;
-        // Populate the ingredients list
-        const ingredientList = qs("#ingredientList");
-        ingredientList.innerHTML = "";
-
-        recipe.extendedIngredients.map((ingredient) => {
-          const listItem = document.createElement("li");
-          listItem.textContent = `${ingredient.original}`;
-
-          ingredientList.appendChild(listItem);
-        });
-        // AI helped here...
-        // Populate the instructions list
-        const instructionList = qs("#recipeInstruction");
-        instructionList.innerHTML = "";
-
-        // Check if recipe.instructions is a string and convert it to an array if necessary
-        let instructionsArray = [];
-
-        if (typeof recipe.instructions === "string") {
-          // If it's a string, split it by newline or other delimiter into an array
-          instructionsArray = recipe.instructions
-            .split("\n")
-            .map((instruction) => instruction.trim())
-            .filter(Boolean);
-        } else if (Array.isArray(recipe.instructions)) {
-          // If it's already an array, just use it
-          instructionsArray = recipe.instructions;
-        }
-
-        // Loop through the instructions and create list items
-        instructionsArray.forEach((instruction) => {
-          const listItem = document.createElement("li");
-          listItem.textContent = removeHtmlTags(instruction);
-          instructionList.appendChild(listItem);
-        });
-
-        // Display the modal
-        modal.style.display = "block";
-      }
-    }
+window.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && modal && modal.style.display === "block") {
+    closeModal();
   }
 });
 
-// function openModal(recipe) {
+async function loadFoodList(query = "") {
+  lastQuery = query;
+  const searchId = ++activeSearchId;
 
-// }
-
-// Create new food list instance
-const foodList = new FoodList("food", null, foodContainer);
-
-// Button for fetching food data
-const fetchFoodBtn = qs("#fetchFood");
-
-fetchFoodBtn.addEventListener("click", () => {
-  // debugger;
-  let foodData, foodAPI;
-
-  // Check if API data was fetched already
-  if (isFoodDataFetched) {
-    foodPrompt.textContent = "Data has already been loaded.";
-    // alert("Data has already been fetched. No need to fetch it again.");
-    return;
+  if (listController) {
+    listController.abort();
   }
+  listController = new AbortController();
 
-  // Check whether foodLocal or foodAPI is available from local storage. Also, check for isLocalJson value.
-  if (getLocalStorage("foodLocal") && isLocalJson === true) {
-    // fetchFoodBtn.textContent = "Show foodLocal";
-    foodData = getLocalStorage("foodLocal");
-    isFoodDataFetched = true;
-  } else if (!getLocalStorage("foodLocal")) {
-    fetchFoodData();
-    isFoodDataFetched = true;
+  if (fetchFoodBtn) {
+    fetchFoodBtn.disabled = true;
   }
+  setStatusMessage("Loading healthy food options...");
+  showLoadingSkeletons();
 
-  if (getLocalStorage("foodAPI") && isLocalJson === false) {
-    // fetchFoodBtn.textContent = "Show foodAPI";
-    foodAPI = getLocalStorage("foodAPI");
-    isFoodDataFetched = true;
-  } else if (!getLocalStorage("foodAPI")) {
-    fetchFoodAPI();
-    isFoodDataFetched = true;
-  }
-
-  // Parse food data for rendering purposes
-  let parsedFoodData;
-  if (foodData) {
-    // Check if the data is a string and needs to be parsed
-    if (typeof foodData === "string" && foodData !== undefined) {
-      parsedFoodData = JSON.parse(foodData);
+  try {
+    let items;
+    if (isLocalJson) {
+      const localData = await fetchFoodData(listController.signal);
+      const allItems = Array.isArray(localData?.results)
+        ? localData.results
+        : Array.isArray(localData)
+          ? localData
+          : [];
+      const q = query.trim().toLowerCase();
+      items = q
+        ? allItems.filter((item) =>
+            String(item.title || "")
+              .toLowerCase()
+              .includes(q)
+          )
+        : allItems;
     } else {
-      parsedFoodData = foodData; // it's already an object, so no need to parse
+      const apiData = await fetchFoodAPI(query, listController.signal);
+      items = Array.isArray(apiData?.results) ? apiData.results : apiData;
     }
-  }
 
-  if (foodAPI) {
-    if (typeof foodAPI === "string" && foodAPI !== undefined) {
-      parsedFoodData = JSON.parse(foodAPI);
-    } else {
-      parsedFoodData = foodAPI; // it's already an object, so no need to parse
+    if (searchId !== activeSearchId) {
+      return;
     }
-  }
 
-  if (parsedFoodData) {
-    foodList.renderList(parsedFoodData);
-  } else {
-    // console.log("No data available in local storage");
-    return;
-  }
-
-  checkFoodDataFetch(isFoodDataFetched);
-});
-
-function checkFoodDataFetch(isFoodDataFetched) {
-  if (isFoodDataFetched) {
-    foodPrompt.textContent = "Data was successfully loaded.";
-    // alert("Data was successfully fetched.");
+    foodList.renderList(items);
+    const count = Array.isArray(items) ? items.length : 0;
+    setStatusMessage(
+      count > 0
+        ? `Showing ${count} ${count === 1 ? "item" : "items"}.`
+        : "No matching food items found."
+    );
+  } catch (error) {
+    if (error.name === "AbortError" || searchId !== activeSearchId) {
+      return;
+    }
+    foodContainer.innerHTML = "";
+    setStatusMessage(
+      error.message || "Unable to load food data.",
+      true,
+      () => loadFoodList(lastQuery)
+    );
+  } finally {
+    if (searchId === activeSearchId && fetchFoodBtn) {
+      fetchFoodBtn.disabled = false;
+    }
   }
 }
 
+async function openRecipeDetails(foodId) {
+  if (recipeController) {
+    recipeController.abort();
+  }
+  recipeController = new AbortController();
+
+  setStatusMessage("Loading recipe details...");
+
+  try {
+    const recipe = isLocalJson
+      ? await fetchRecipeData(foodId, recipeController.signal)
+      : await fetchRecipeAPI(foodId, recipeController.signal);
+
+    if (!recipe) {
+      setStatusMessage("Recipe details were not found.", true);
+      return;
+    }
+
+    const titleEl = qs("#recipeTitle");
+    if (titleEl) {
+      titleEl.textContent = "";
+      const heading = document.createElement("h2");
+      heading.textContent = recipe.title || "Recipe Details";
+      titleEl.appendChild(heading);
+    }
+
+    const recipeImg = qs("#recipeImage");
+    if (recipeImg) {
+      recipeImg.src = recipe.image || "";
+      recipeImg.alt = recipe.title || "Recipe image";
+    }
+
+    setLabeledText(qs("#healthScore"), "Health Score:", recipe.healthScore);
+    setLabeledText(
+      qs("#pricePerServing"),
+      "Price per Serving:",
+      recipe.pricePerServing
+    );
+    setLabeledText(
+      qs("#readyInMinutes"),
+      "Ready in Minutes:",
+      recipe.readyInMinutes
+    );
+    setLabeledText(qs("#servings"), "Servings:", recipe.servings);
+
+    const summaryEl = qs("#recipeSummary");
+    if (summaryEl) {
+      setLabeledText(summaryEl, "Summary:", removeHtmlTags(recipe.summary));
+    }
+
+    const ingredientList = qs("#ingredientList");
+    if (ingredientList) {
+      ingredientList.textContent = "";
+      const ingredients = Array.isArray(recipe.extendedIngredients)
+        ? recipe.extendedIngredients
+        : [];
+      ingredients.forEach((ingredient) => {
+        const listItem = document.createElement("li");
+        listItem.textContent = ingredient.original || "";
+        ingredientList.appendChild(listItem);
+      });
+    }
+
+    const instructionList = qs("#recipeInstruction");
+    if (instructionList) {
+      instructionList.textContent = "";
+      let instructionsArray = [];
+      if (typeof recipe.instructions === "string") {
+        instructionsArray = recipe.instructions
+          .split("\n")
+          .map((line) => line.trim())
+          .filter(Boolean);
+      } else if (Array.isArray(recipe.instructions)) {
+        instructionsArray = recipe.instructions;
+      }
+
+      instructionsArray.forEach((instruction) => {
+        const listItem = document.createElement("li");
+        listItem.textContent = removeHtmlTags(instruction);
+        instructionList.appendChild(listItem);
+      });
+    }
+
+    setStatusMessage("");
+    openModal();
+  } catch (error) {
+    if (error.name === "AbortError") {
+      return;
+    }
+    setStatusMessage(
+      error.message || "Failed to load recipe details.",
+      true,
+      () => openRecipeDetails(foodId)
+    );
+  }
+}
+
+foodContainer?.addEventListener("click", (event) => {
+  const trigger = event.target.closest("[data-food-id]");
+  if (!trigger) {
+    return;
+  }
+  const foodId = trigger.getAttribute("data-food-id");
+  if (foodId) {
+    lastFocusedEl = trigger;
+    openRecipeDetails(foodId);
+  }
+});
+
+fetchFoodBtn?.addEventListener("click", () => {
+  loadFoodList(searchInput?.value || "");
+});
+
+if (searchInput) {
+  const debouncedSearch = debounce((value) => {
+    loadFoodList(value);
+  }, 350);
+
+  searchInput.addEventListener("input", (event) => {
+    debouncedSearch(event.target.value);
+  });
+}
+
 document.addEventListener("DOMContentLoaded", () => {
-  // Check if user has signed up; If yes, show the welcome screen; otherwise, hide it
   checkSignup();
 });
