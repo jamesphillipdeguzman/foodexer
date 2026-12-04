@@ -154,6 +154,7 @@ async function loadExercises() {
   if (fetchExerciseBtn) {
     fetchExerciseBtn.disabled = true;
   }
+  clearAllFrameAnimations();
   setStatusMessage("Loading exercises...");
   showLoadingSkeletons();
 
@@ -264,13 +265,34 @@ function openExerciseDetails(exerciseId) {
 
 // Two-frame demonstration animation (respects prefers-reduced-motion & touch devices)
 const frameTimers = new WeakMap();
+const activeFrameTimers = new Set();
+const preloadedUrls = new Set();
+
 const prefersReducedMotion = () =>
   window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+
+function preloadFrame(url) {
+  if (!url || preloadedUrls.has(url)) {
+    return;
+  }
+  preloadedUrls.add(url);
+  const preloader = new Image();
+  preloader.referrerPolicy = "no-referrer";
+  preloader.src = url;
+}
+
+function clearAllFrameAnimations() {
+  for (const timer of activeFrameTimers) {
+    clearInterval(timer);
+  }
+  activeFrameTimers.clear();
+}
 
 function stopFrameAnimation(card, resetToStart = true) {
   const timer = frameTimers.get(card);
   if (timer) {
     clearInterval(timer);
+    activeFrameTimers.delete(timer);
     frameTimers.delete(card);
   }
   const img = card.querySelector("img[data-frame-0]");
@@ -279,28 +301,42 @@ function stopFrameAnimation(card, resetToStart = true) {
   }
 }
 
-function startFrameAnimation(card) {
+function startFrameAnimation(card, immediateSwap = false) {
   const img = card.querySelector("img[data-frame-1]");
   if (!img || !img.dataset.frame0 || !img.dataset.frame1) {
     return;
   }
+  preloadFrame(img.dataset.frame1);
   stopFrameAnimation(card, false);
-  let showingSecond = false;
+
+  let showingSecond = immediateSwap;
+  if (immediateSwap) {
+    img.src = img.dataset.frame1;
+  }
+
   const timer = setInterval(() => {
     showingSecond = !showingSecond;
     img.src = showingSecond ? img.dataset.frame1 : img.dataset.frame0;
-  }, 900);
+  }, 800);
   frameTimers.set(card, timer);
+  activeFrameTimers.add(timer);
 }
 
 exerciseContainer?.addEventListener("pointerenter", (event) => {
+  const card = event.target.closest(".exercise-media-wrap");
+  const img = card?.querySelector("img[data-frame-1]");
+  if (!card || !img) {
+    return;
+  }
+  preloadFrame(img.dataset.frame1);
   if (prefersReducedMotion()) {
     return;
   }
-  const card = event.target.closest(".exercise-media-wrap");
-  if (card && card.querySelector("img[data-frame-1]")) {
-    startFrameAnimation(card);
+  const toggleBtn = card.querySelector(".media-toggle-btn");
+  if (toggleBtn?.getAttribute("aria-pressed") === "true") {
+    return;
   }
+  startFrameAnimation(card, false);
 }, true);
 
 exerciseContainer?.addEventListener("pointerleave", (event) => {
@@ -323,6 +359,7 @@ exerciseContainer?.addEventListener("click", async (event) => {
     if (!card || !img) {
       return;
     }
+    preloadFrame(img.dataset.frame1);
     const isPressed = mediaBtn.getAttribute("aria-pressed") === "true";
     if (prefersReducedMotion()) {
       const nextSecond = !isPressed;
@@ -337,8 +374,8 @@ exerciseContainer?.addEventListener("click", async (event) => {
       stopFrameAnimation(card, true);
     } else {
       mediaBtn.setAttribute("aria-pressed", "true");
-      mediaBtn.textContent = "Pause";
-      startFrameAnimation(card);
+      mediaBtn.textContent = "Stop";
+      startFrameAnimation(card, true);
     }
     return;
   }

@@ -18,6 +18,7 @@ export default [
         URL: "readonly",
         URLSearchParams: "readonly",
         DOMParser: "readonly",
+        Image: "readonly",
         process: "readonly",
       },
     },
