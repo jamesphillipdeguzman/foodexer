@@ -616,12 +616,24 @@ input.shake {
 
 .badge-cal {
   border-color: var(--primary-color1);
-  color: #d9f99d;
+  color: var(--badge-cal-text);
 }
 
 .badge-exer {
   border-color: var(--primary-color2);
-  color: #bae6fd;
+  color: var(--badge-exer-text);
+}
+
+[data-theme="light"] .badge-cal {
+  background-color: #ecfccb;
+  border-color: #a3e635;
+  color: #365314;
+}
+
+[data-theme="light"] .badge-exer {
+  background-color: #e0f2fe;
+  border-color: #7dd3fc;
+  color: #0369a1;
 }
 
 .exercise-secondary {
@@ -1572,6 +1584,54 @@ footer {
   justify-content: center;
   background-color: var(--surface-elevated);
   border: 1px solid var(--surface-border);
+}
+
+.feature-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: var(--radius-sm);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #1e293b;
+  border: 1px solid #334155;
+  color: #f8fafc;
+}
+
+.feature-icon-food {
+  color: #8bc34a;
+}
+
+.feature-icon-exer {
+  color: #38bdf8;
+}
+
+.feature-icon-track {
+  color: #f8fafc;
+}
+
+[data-theme="light"] .feature-icon {
+  background-color: #e0f2fe;
+  border-color: #bae6fd;
+  color: #0f172a;
+}
+
+[data-theme="light"] .feature-icon-food {
+  background-color: #ecfccb;
+  border-color: #bef264;
+  color: #15803d;
+}
+
+[data-theme="light"] .feature-icon-exer {
+  background-color: #e0f2fe;
+  border-color: #7dd3fc;
+  color: #0284c7;
+}
+
+[data-theme="light"] .feature-icon-track {
+  background-color: #f1f5f9;
+  border-color: #cbd5e1;
+  color: #0f172a;
 }
 
 .feature-card h3 {
