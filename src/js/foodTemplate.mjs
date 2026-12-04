@@ -1,4 +1,4 @@
-// foodTemplate.mjs - Renders normalized food cards with nutrition badges, fallback images, and log actions.
+// foodTemplate.mjs - Renders one normalized food record per template invocation.
 
 import { escapeHtml, renderListWithTemplate } from "./utils.mjs";
 
@@ -10,47 +10,43 @@ function formatNutrient(value, unit) {
     : "N/A";
 }
 
-function foodTemplate(foodItems) {
-  const items = Array.isArray(foodItems)
-    ? foodItems
-    : foodItems && typeof foodItems === "object"
-      ? Object.values(foodItems)
-      : [];
+// renderListWithTemplate maps this function over the array, so its argument
+// is ONE food record, not the complete result list.
+function foodTemplate(item) {
+  if (!item || typeof item !== "object" || !String(item.title || "").trim()) {
+    return "";
+  }
 
-  return items
-    .map((item) => {
-      const id = escapeHtml(item.id);
-      const title = escapeHtml(item.title || "Untitled Recipe");
-      const image = escapeHtml(item.image || FALLBACK_FOOD_IMG);
-      const calories = escapeHtml(formatNutrient(item.calories, "kcal"));
-      const protein = escapeHtml(formatNutrient(item.protein, "g"));
-      const carbs = escapeHtml(formatNutrient(item.carbs, "g"));
-      const fat = escapeHtml(formatNutrient(item.fat, "g"));
-      const readyText =
-        typeof item.readyInMinutes === "number"
-          ? `${item.readyInMinutes} min`
-          : "Time N/A";
+  const id = escapeHtml(item.id);
+  const title = escapeHtml(item.title.trim());
+  const image = escapeHtml(item.image || FALLBACK_FOOD_IMG);
+  const calories = escapeHtml(formatNutrient(item.calories, "kcal"));
+  const protein = escapeHtml(formatNutrient(item.protein, "g"));
+  const carbs = escapeHtml(formatNutrient(item.carbs, "g"));
+  const fat = escapeHtml(formatNutrient(item.fat, "g"));
+  const readyText =
+    typeof item.readyInMinutes === "number"
+      ? `${item.readyInMinutes} min`
+      : "Time N/A";
 
-      return `<li class="food-items">
-        <article class="card-surface">
-          <button type="button" class="card-trigger" data-food-id="${id}" aria-label="View recipe for ${title}">
-            <img src="${image}" alt="${title}" width="312" height="231" loading="lazy" decoding="async" referrerpolicy="no-referrer">
-            <span class="card-title">${title}</span>
-            <span class="card-submeta">${escapeHtml(readyText)}</span>
-          </button>
-          <div class="macro-badges" aria-label="Nutrition summary">
-            <span class="badge badge-cal">Cal: ${calories}</span>
-            <span class="badge">P: ${protein}</span>
-            <span class="badge">C: ${carbs}</span>
-            <span class="badge">F: ${fat}</span>
-          </div>
-          <div class="card-actions">
-            <button type="button" class="log-btn" data-log-food-id="${id}">+ Log Food</button>
-          </div>
-        </article>
-      </li>`;
-    })
-    .join("");
+  return `<li class="food-items">
+    <article class="card-surface">
+      <button type="button" class="card-trigger" data-food-id="${id}" aria-label="View recipe for ${title}">
+        <img src="${image}" alt="${title}" width="312" height="231" loading="lazy" decoding="async" referrerpolicy="no-referrer">
+        <span class="card-title">${title}</span>
+        <span class="card-submeta">${escapeHtml(readyText)}</span>
+      </button>
+      <div class="macro-badges" aria-label="Nutrition summary">
+        <span class="badge badge-cal">Cal: ${calories}</span>
+        <span class="badge">P: ${protein}</span>
+        <span class="badge">C: ${carbs}</span>
+        <span class="badge">F: ${fat}</span>
+      </div>
+      <div class="card-actions">
+        <button type="button" class="log-btn" data-log-food-id="${id}">+ Log Food</button>
+      </div>
+    </article>
+  </li>`;
 }
 
 export default class FoodList {
@@ -66,12 +62,15 @@ export default class FoodList {
       : Array.isArray(foodlist)
         ? foodlist
         : [];
+    const validItems = items.filter(
+      (item) => item && typeof item === "object" && String(item.title || "").trim()
+    );
 
-    if (items.length > 0) {
-      renderListWithTemplate(foodTemplate, this.listElement, items, "afterbegin", true);
+    if (validItems.length > 0) {
+      renderListWithTemplate(foodTemplate, this.listElement, validItems, "afterbegin", true);
     } else {
       this.listElement.innerHTML =
-        '<li class="empty-state">No food items matched your search. Try another keyword.</li>';
+        '<li class="empty-state">No valid food results were returned. Try another search or check the API status.</li>';
     }
   }
 }
