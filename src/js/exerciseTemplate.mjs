@@ -1,4 +1,4 @@
-// exerciseTemplate.mjs - Renders normalized exercise cards with muscle/equipment tags, expandable instructions, and log actions.
+// exerciseTemplate.mjs - Renders self-hosted exercise cards with 2-frame media, collapsible instructions, and log actions.
 
 import { escapeHtml, getSafeImageUrl, renderListWithTemplate, toTitleCase } from "./utils.mjs";
 
@@ -9,12 +9,24 @@ function exerciseTemplate(item) {
     return "";
   }
 
-  const id = escapeHtml(item.id || item.name);
+  const id = escapeHtml(item.id || item.slug || item.name);
   const name = escapeHtml(toTitleCase(item.name || "Exercise"));
   const bodyPart = escapeHtml(toTitleCase(item.bodyPart || "General"));
   const target = escapeHtml(toTitleCase(item.target || "N/A"));
-  const equipment = escapeHtml(toTitleCase(item.equipment || "Body Weight"));
-  const gifUrl = escapeHtml(getSafeImageUrl(item.gifUrl, FALLBACK_EXERCISE_IMG));
+  const equipment = escapeHtml(toTitleCase(item.equipment || "Body Only"));
+
+  const rawMedia = Array.isArray(item.mediaUrls) && item.mediaUrls.length > 0
+    ? item.mediaUrls
+    : item.gifUrl
+      ? [item.gifUrl]
+      : [];
+
+  const frame0 = escapeHtml(getSafeImageUrl(rawMedia[0], FALLBACK_EXERCISE_IMG));
+  const frame1 =
+    rawMedia.length > 1
+      ? escapeHtml(getSafeImageUrl(rawMedia[1], ""))
+      : "";
+  const hasTwoFrames = Boolean(frame1 && frame1 !== FALLBACK_EXERCISE_IMG);
 
   const secondaryText =
     Array.isArray(item.secondaryMuscles) && item.secondaryMuscles.length > 0
@@ -31,10 +43,27 @@ function exerciseTemplate(item) {
 
   return `<li class="exercise-items">
     <article class="card-surface">
-      <button type="button" class="card-trigger exercise-card-btn" data-exercise-id="${id}" aria-label="View full details for ${name}">
-        <img src="${gifUrl}" alt="${name}" width="240" height="240" loading="lazy" decoding="async" referrerpolicy="no-referrer">
-        <span class="exercise-title">${name}</span>
-      </button>
+      <div class="exercise-media-wrap">
+        <button type="button" class="card-trigger exercise-card-btn" data-exercise-id="${id}" aria-label="View full details for ${name}">
+          <img
+            src="${frame0}"
+            alt="${name}"
+            width="240"
+            height="240"
+            loading="lazy"
+            decoding="async"
+            referrerpolicy="no-referrer"
+            data-frame-0="${frame0}"
+            ${hasTwoFrames ? `data-frame-1="${frame1}"` : ""}
+          >
+          <span class="exercise-title">${name}</span>
+        </button>
+        ${
+          hasTwoFrames
+            ? `<button type="button" class="media-toggle-btn" aria-pressed="false" aria-label="Toggle demonstration frames for ${name}">Animate</button>`
+            : ""
+        }
+      </div>
       <div class="exercise-tags">
         <span class="badge badge-exer">${bodyPart}</span>
         <span class="badge">Target: ${target}</span>
@@ -42,7 +71,10 @@ function exerciseTemplate(item) {
       </div>
       <p class="exercise-secondary"><strong>Secondary:</strong> ${secondaryText}</p>
       <details class="exercise-steps-toggle">
-        <summary>Instructions (${steps.length})</summary>
+        <summary>
+          <span>Instructions (${steps.length})</span>
+          <span class="chevron" aria-hidden="true">▾</span>
+        </summary>
         ${stepsHtml}
       </details>
       <div class="card-actions">

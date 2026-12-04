@@ -125,8 +125,8 @@ async function loadExercises() {
   const bodyPart = bodyPartSelect?.value || "";
   const query = searchInput?.value || "";
 
-  if (!isLocalJson && !bodyPart) {
-    setStatusMessage("Please select a body part to load exercises.");
+  if (!isLocalJson && !bodyPart && !query.trim()) {
+    setStatusMessage("Please select a body part or enter a search keyword.");
     return;
   }
 
@@ -145,7 +145,7 @@ async function loadExercises() {
   try {
     const raw = isLocalJson
       ? await fetchExerciseData(bodyPart, activeController.signal)
-      : await fetchExerciseAPI(bodyPart, activeController.signal);
+      : await fetchExerciseAPI({ bodyPart, q: query }, activeController.signal);
 
     if (searchId !== activeSearchId) {
       return;
@@ -154,7 +154,7 @@ async function loadExercises() {
     const baseList = Array.isArray(raw)
       ? raw
       : raw?.items || raw?.exercises || raw?.data || [];
-    loadedExercises = applyTextFilter(baseList, query);
+    loadedExercises = isLocalJson ? applyTextFilter(baseList, query) : baseList;
     const renderedCount = exerList.renderList(loadedExercises);
 
     setStatusMessage(
@@ -241,7 +241,87 @@ function openExerciseDetails(exerciseId) {
   openModal();
 }
 
+// Two-frame demonstration animation (respects prefers-reduced-motion & touch devices)
+const frameTimers = new WeakMap();
+const prefersReducedMotion = () =>
+  window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+
+function stopFrameAnimation(card, resetToStart = true) {
+  const timer = frameTimers.get(card);
+  if (timer) {
+    clearInterval(timer);
+    frameTimers.delete(card);
+  }
+  const img = card.querySelector("img[data-frame-0]");
+  if (resetToStart && img && img.dataset.frame0) {
+    img.src = img.dataset.frame0;
+  }
+}
+
+function startFrameAnimation(card) {
+  const img = card.querySelector("img[data-frame-1]");
+  if (!img || !img.dataset.frame0 || !img.dataset.frame1) {
+    return;
+  }
+  stopFrameAnimation(card, false);
+  let showingSecond = false;
+  const timer = setInterval(() => {
+    showingSecond = !showingSecond;
+    img.src = showingSecond ? img.dataset.frame1 : img.dataset.frame0;
+  }, 900);
+  frameTimers.set(card, timer);
+}
+
+exerciseContainer?.addEventListener("pointerenter", (event) => {
+  if (prefersReducedMotion()) {
+    return;
+  }
+  const card = event.target.closest(".exercise-media-wrap");
+  if (card && card.querySelector("img[data-frame-1]")) {
+    startFrameAnimation(card);
+  }
+}, true);
+
+exerciseContainer?.addEventListener("pointerleave", (event) => {
+  const card = event.target.closest(".exercise-media-wrap");
+  if (!card) {
+    return;
+  }
+  const toggleBtn = card.querySelector(".media-toggle-btn");
+  if (toggleBtn?.getAttribute("aria-pressed") === "true") {
+    return;
+  }
+  stopFrameAnimation(card, true);
+}, true);
+
 exerciseContainer?.addEventListener("click", (event) => {
+  const mediaBtn = event.target.closest(".media-toggle-btn");
+  if (mediaBtn) {
+    const card = mediaBtn.closest(".exercise-media-wrap");
+    const img = card?.querySelector("img[data-frame-1]");
+    if (!card || !img) {
+      return;
+    }
+    const isPressed = mediaBtn.getAttribute("aria-pressed") === "true";
+    if (prefersReducedMotion()) {
+      const nextSecond = !isPressed;
+      img.src = nextSecond ? img.dataset.frame1 : img.dataset.frame0;
+      mediaBtn.setAttribute("aria-pressed", String(nextSecond));
+      mediaBtn.textContent = nextSecond ? "Start Pose" : "End Pose";
+      return;
+    }
+    if (isPressed) {
+      mediaBtn.setAttribute("aria-pressed", "false");
+      mediaBtn.textContent = "Animate";
+      stopFrameAnimation(card, true);
+    } else {
+      mediaBtn.setAttribute("aria-pressed", "true");
+      mediaBtn.textContent = "Pause";
+      startFrameAnimation(card);
+    }
+    return;
+  }
+
   const logBtn = event.target.closest("[data-log-exercise-id]");
   if (logBtn) {
     const id = logBtn.getAttribute("data-log-exercise-id");

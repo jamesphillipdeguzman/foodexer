@@ -7,7 +7,8 @@
     "build": "vite build --emptyOutDir",
     "preview": "vite preview",
     "lint": "eslint \"src/js/**/*.{js,mjs}\"",
-    "format": "prettier --ignore-path ./.gitignore --write \"./**/*.{html,json,js,ts,css}\""
+    "format": "prettier --ignore-path ./.gitignore --write \"./**/*.{html,json,js,ts,css}\"",
+    "seed": "node --env-file-if-exists=.env scripts/seed-self-hosted.js"
   },
   "keywords": [
     "SPA",
@@ -30,5 +31,8 @@
     "last 3 safari versions",
     "last 3 firefox versions"
   ],
-  "type": "module"
+  "type": "module",
+  "dependencies": {
+    "@neondatabase/serverless": "^1.2.2"
+  }
 }

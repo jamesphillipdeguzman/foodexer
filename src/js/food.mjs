@@ -49,8 +49,8 @@ export async function fetchFoodAPI(query = "", signal) {
     params.set("query", normalizedQuery);
   }
   const url = params.toString()
-    ? `/api/food/search?${params.toString()}`
-    : "/api/food/search";
+    ? `/api/food?${params.toString()}`
+    : "/api/food";
 
   const response = await fetch(url, { signal });
   if (response.status === 429) {
@@ -95,7 +95,7 @@ export async function fetchRecipeAPI(foodId, signal) {
   }
 
   const response = await fetch(
-    `/api/food/recipe?id=${encodeURIComponent(foodId)}`,
+    `/api/food?id=${encodeURIComponent(foodId)}`,
     { signal }
   );
   if (response.status === 429) {

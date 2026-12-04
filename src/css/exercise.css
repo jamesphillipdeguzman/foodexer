@@ -68,6 +68,7 @@
 .exercise-card {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  align-items: start;
   gap: 1rem;
   list-style: none;
   width: 100%;
@@ -107,6 +108,52 @@
   object-fit: contain;
   background-color: #ffffff;
   border-radius: var(--radius-sm);
+}
+
+.exercise-media-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+
+.media-toggle-btn {
+  min-height: 36px;
+  padding: 0.25rem 0.75rem;
+  margin-bottom: 0.6rem;
+  border-radius: 999px;
+  border: 1px solid var(--primary-color2);
+  background-color: rgba(3, 169, 244, 0.14);
+  color: #e0f2fe;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.media-toggle-btn:hover,
+.media-toggle-btn[aria-pressed="true"] {
+  background-color: rgba(3, 169, 244, 0.3);
+}
+
+.exercise-steps-toggle summary {
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.exercise-steps-toggle .chevron {
+  display: inline-block;
+  transition: transform 0.2s ease;
+}
+
+.exercise-steps-toggle[open] > summary .chevron {
+  transform: rotate(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .exercise-steps-toggle .chevron {
+    transition: none;
+  }
 }
 
 .exercise-title {
