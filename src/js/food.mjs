@@ -59,11 +59,11 @@ export async function fetchRecipeData(foodId, signal) {
   return match;
 }
 
-export async function fetchRecipeAPI(foodId, signal) {
-  const key = `recipe_api_${foodId}`;
+export async function fetchRecipeAPI(foodId, signal, source = "spoonacular") {
+  const key = `recipe_api_${source}_${foodId}`;
   const cached = getCachedResponse(key, TTL);
   if (cached) return cached;
-  const response = await fetch(`/api/food/recipe?id=${encodeURIComponent(foodId)}`, { signal });
+  const response = await fetch(`/api/food/recipe?id=${encodeURIComponent(foodId)}&source=${encodeURIComponent(source)}`, { signal });
   const data = await readApiResponse(response, "Recipe API");
   if (!data || typeof data !== "object" || !String(data.title || "").trim()) throw new Error("Recipe API returned incomplete recipe details.");
   setCachedResponse(key, data);
