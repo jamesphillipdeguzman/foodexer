@@ -72,20 +72,28 @@
 
   <main>
     <section class="content-page">
-      <h1 class="sticker">WDD 330 - Final Project (FoodExer)</h1>
+      <h1 class="sticker">About FoodExer</h1>
       <div class="about">
         <p>
-          This project started as my final website for WDD 330 (Web and Frontend Development II)
-          and is evolving into a modern nutrition and exercise platform.
+          Originally created for WDD 330 (Web and Frontend Development II), FoodExer has evolved into a
+          self-hosted fitness and nutrition platform built with Vite, Vanilla JavaScript, Vercel Serverless Functions,
+          and Neon PostgreSQL.
         </p>
+        <h2>Architecture &amp; Data Sources</h2>
         <p>
-          It showcases JavaScript integrations using server-side API proxies and curated local datasets:
+          FoodExer searches its shared Neon PostgreSQL catalog first and falls back to free, open-source datasets
+          with write-through caching:
         </p>
         <ol>
-          <li>spoonacular-recipe-food-nutrition-v1 (via RapidAPI proxy)</li>
-          <li>spoonacular-recipe-food-nutrition-v2 (via RapidAPI proxy)</li>
-          <li>exercisedb (via RapidAPI proxy)</li>
+          <li><strong>free-exercise-db</strong> (open-source exercise catalog with two-frame demonstration poses and wger secondary fallback)</li>
+          <li><strong>TheMealDB</strong> &amp; <strong>Open Food Facts</strong> (international recipes, Filipino dishes, and packaged food nutrition)</li>
+          <li><strong>Optional RapidAPI Toggle</strong> (configurable in Settings with automatic Neon fallback)</li>
         </ol>
+        <h2>Accounts &amp; Privacy</h2>
+        <p>
+          Visitors can use FoodExer as a guest with local browser storage, or create an account secured with bcrypt
+          password hashing and HTTP-only session cookies to sync private food and exercise logs across devices.
+        </p>
       </div>
     </section>
   </main>

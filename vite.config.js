@@ -28,6 +28,7 @@ function localApiDevPlugin() {
       const env = loadEnv("development", process.cwd(), "");
       for (const key of [
         "DATABASE_URL",
+        "AUTH_JWT_SECRET",
         "ADMIN_API_SECRET",
         "EXERCISE_MEDIA_BASE_URL",
         "FOODEXER_API_KEY",
@@ -38,6 +39,8 @@ function localApiDevPlugin() {
       }
 
       const routes = {
+        "/api/auth": "./api/auth.js",
+        "/api/logs": "./api/logs.js",
         "/api/exercise": "./api/exercise.js",
         "/api/food": "./api/food.js",
         "/api/food/search": "./api/food/search.js",

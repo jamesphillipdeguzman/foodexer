@@ -49,6 +49,10 @@ Copy `.env.example` to `.env` (or `.env.local`) and fill in your credentials:
 # Neon PostgreSQL connection string (server-side only)
 DATABASE_URL=
 
+# Secret for signing HTTP-only session JWTs (server-side only)
+# Generate: node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
+AUTH_JWT_SECRET=
+
 # Admin secret for protected POST /api/exercise and POST /api/food endpoints
 ADMIN_API_SECRET=
 
@@ -82,6 +86,7 @@ npm run start    # Alias for Vite dev server
 npm run build    # Build production bundle into dist/
 npm run preview  # Preview production build locally
 npm run lint     # Run ESLint across src/js/**/*.{js,mjs}
+npm run migrate  # Apply non-destructive schema migration (users + user_logs)
 npm run seed     # Create schema (if needed) and seed Neon PostgreSQL
 ```
 

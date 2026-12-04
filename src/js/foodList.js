@@ -7,7 +7,7 @@ import {
   fetchRecipeAPI,
 } from "./food.mjs";
 import FoodList from "./foodTemplate.mjs";
-import { addFoodLog } from "./dailyLog.mjs";
+import { saveFoodEntry } from "./dailyLog.mjs";
 import { renderDailySummary } from "./dailySummaryUI.mjs";
 import { getApiProvider } from "./settings.mjs";
 import { showToast } from "./toast.mjs";
@@ -310,16 +310,23 @@ async function openRecipeDetails(foodId) {
   }
 }
 
-foodContainer?.addEventListener("click", (event) => {
+foodContainer?.addEventListener("click", async (event) => {
   const logBtn = event.target.closest("[data-log-food-id]");
   if (logBtn) {
     const id = logBtn.getAttribute("data-log-food-id");
     const item = loadedFoodItems.find((f) => String(f.id) === String(id));
     if (item) {
-      const result = addFoodLog(item);
-      if (result.added) {
-        renderDailySummary(summaryContainer);
-        setStatusMessage(`Logged "${item.title}" to today's summary.`);
+      logBtn.disabled = true;
+      try {
+        const result = await saveFoodEntry(item);
+        if (result.added) {
+          await renderDailySummary(summaryContainer);
+          setStatusMessage(`Logged "${item.title}" to today's summary.`);
+        }
+      } catch (err) {
+        showToast(err.message || "Failed to log food.", "warning");
+      } finally {
+        logBtn.disabled = false;
       }
     }
     return;
@@ -352,6 +359,10 @@ if (searchInput) {
 
 document.addEventListener("DOMContentLoaded", () => {
   updateSourceBadge();
+  renderDailySummary(summaryContainer);
+});
+
+window.addEventListener("foodexer:auth-change", () => {
   renderDailySummary(summaryContainer);
 });
 

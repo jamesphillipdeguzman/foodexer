@@ -47,3 +47,37 @@ CREATE TABLE IF NOT EXISTS foods (
 CREATE INDEX IF NOT EXISTS idx_foods_title ON foods (LOWER(title));
 CREATE INDEX IF NOT EXISTS idx_foods_category ON foods (LOWER(category));
 CREATE INDEX IF NOT EXISTS idx_foods_source ON foods (source);
+
+-- Per-user authentication & private daily logs (preserves shared catalogs & neon_auth)
+CREATE TABLE IF NOT EXISTS public.users (
+  id BIGSERIAL PRIMARY KEY,
+  name TEXT NOT NULL,
+  email TEXT UNIQUE NOT NULL,
+  password_hash TEXT NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_users_email_lower ON public.users (LOWER(email));
+
+CREATE TABLE IF NOT EXISTS public.user_logs (
+  id BIGSERIAL PRIMARY KEY,
+  user_id BIGINT NOT NULL
+    REFERENCES public.users(id)
+    ON DELETE CASCADE,
+  log_date DATE NOT NULL,
+  entry_type TEXT NOT NULL
+    CHECK (entry_type IN ('food', 'exercise')),
+  item_name TEXT NOT NULL,
+  calories NUMERIC,
+  protein NUMERIC,
+  carbs NUMERIC,
+  fat NUMERIC,
+  duration_minutes NUMERIC,
+  metadata JSONB,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_user_logs_user_id ON public.user_logs (user_id);
+CREATE INDEX IF NOT EXISTS idx_user_logs_log_date ON public.user_logs (log_date);
+CREATE INDEX IF NOT EXISTS idx_user_logs_user_date ON public.user_logs (user_id, log_date);
+CREATE INDEX IF NOT EXISTS idx_user_logs_client_key ON public.user_logs (user_id, (metadata->>'client_import_key')) WHERE metadata ? 'client_import_key';

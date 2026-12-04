@@ -100,20 +100,68 @@
         </div>
       </div>
 
-      <!-- Guest Access & Profile Sign-In Card -->
-      <aside class="access-card" id="login" aria-label="Profile access">
-        <div id="user" class="access-panel">
-          <h2>Get Started</h2>
-          <p>Sign in with your email to personalize your session, or jump straight in as a guest.</p>
+      <!-- Guest Access & Account Authentication Card -->
+      <aside class="access-card" id="login" aria-label="Account access">
+        <div id="auth-forms-panel" class="access-panel">
+          <div class="auth-tabs" role="tablist" aria-label="Authentication mode">
+            <button type="button" id="tab-signin" class="auth-tab active" role="tab" aria-selected="true"
+              aria-controls="signin-form">Sign In</button>
+            <button type="button" id="tab-signup" class="auth-tab" role="tab" aria-selected="false"
+              aria-controls="signup-form">Create Account</button>
+          </div>
 
-          <form novalidate name="sign-up" class="foodexer-signup">
-            <label for="email" class="email-label">
-              <span class="sr-only">Email address</span>
-              <input type="email" id="email" name="email" required minlength="8" placeholder="Enter your email"
-                autocomplete="email">
-              <span class="error" aria-live="polite"></span>
-            </label>
-            <button id="signup-btn" class="sign-up" type="submit">Profile Sign-In</button>
+          <!-- Sign In Form -->
+          <form id="signin-form" class="auth-form" novalidate>
+            <div class="form-field">
+              <label for="signin-email">Email</label>
+              <input type="email" id="signin-email" name="email" required autocomplete="email"
+                placeholder="you@example.com">
+            </div>
+            <div class="form-field">
+              <label for="signin-password">Password</label>
+              <div class="password-field">
+                <input type="password" id="signin-password" name="password" required minlength="8"
+                  autocomplete="current-password" placeholder="Enter your password">
+                <button type="button" class="toggle-pw-btn" data-toggle-pw="signin-password"
+                  aria-label="Show password">Show</button>
+              </div>
+            </div>
+            <p id="signin-error" class="auth-error" role="alert" aria-live="polite"></p>
+            <button id="signin-submit" class="sign-up" type="submit">Sign In</button>
+          </form>
+
+          <!-- Create Account Form -->
+          <form id="signup-form" class="auth-form hide" novalidate>
+            <div class="form-field">
+              <label for="signup-name">Name</label>
+              <input type="text" id="signup-name" name="name" required maxlength="100" autocomplete="name"
+                placeholder="Your name">
+            </div>
+            <div class="form-field">
+              <label for="signup-email">Email</label>
+              <input type="email" id="signup-email" name="email" required autocomplete="email"
+                placeholder="you@example.com">
+            </div>
+            <div class="form-field">
+              <label for="signup-password">Password</label>
+              <div class="password-field">
+                <input type="password" id="signup-password" name="password" required minlength="8" maxlength="128"
+                  autocomplete="new-password" placeholder="At least 8 characters">
+                <button type="button" class="toggle-pw-btn" data-toggle-pw="signup-password"
+                  aria-label="Show password">Show</button>
+              </div>
+            </div>
+            <div class="form-field">
+              <label for="signup-confirm">Confirm Password</label>
+              <div class="password-field">
+                <input type="password" id="signup-confirm" name="confirmPassword" required minlength="8" maxlength="128"
+                  autocomplete="new-password" placeholder="Re-enter password">
+                <button type="button" class="toggle-pw-btn" data-toggle-pw="signup-confirm"
+                  aria-label="Show password">Show</button>
+              </div>
+            </div>
+            <p id="signup-error" class="auth-error" role="alert" aria-live="polite"></p>
+            <button id="signup-submit" class="sign-up" type="submit">Create Account</button>
           </form>
 
           <div class="access-divider"><span>or</span></div>
@@ -122,11 +170,12 @@
 
         <div id="welcome-message" class="hide welcome-panel">
           <h2>Welcome, <span id="user-name"></span>!</h2>
-          <p>Your daily nutrition and workout log is ready below.</p>
+          <p id="welcome-subtext">Your daily nutrition and workout log is ready below.</p>
           <div class="welcome-actions">
             <a href="/pages/food.html" class="cta-mini">Log Food</a>
             <a href="/pages/exercise.html" class="cta-mini">Log Workout</a>
-            <button type="button" id="switch-profile-btn" class="text-link-btn">Switch profile</button>
+            <button type="button" id="signout-card-btn" class="text-link-btn hide">Sign Out</button>
+            <button type="button" id="switch-profile-btn" class="text-link-btn">Sign In / Switch</button>
           </div>
         </div>
       </aside>

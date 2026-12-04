@@ -2,7 +2,7 @@
 
 import { fetchExerciseData, fetchExerciseAPI } from "./exercise.mjs";
 import ExerciseList from "./exerciseTemplate.mjs";
-import { addExerciseLog } from "./dailyLog.mjs";
+import { saveExerciseEntry } from "./dailyLog.mjs";
 import { renderDailySummary } from "./dailySummaryUI.mjs";
 import { getApiProvider } from "./settings.mjs";
 import { showToast } from "./toast.mjs";
@@ -315,7 +315,7 @@ exerciseContainer?.addEventListener("pointerleave", (event) => {
   stopFrameAnimation(card, true);
 }, true);
 
-exerciseContainer?.addEventListener("click", (event) => {
+exerciseContainer?.addEventListener("click", async (event) => {
   const mediaBtn = event.target.closest(".media-toggle-btn");
   if (mediaBtn) {
     const card = mediaBtn.closest(".exercise-media-wrap");
@@ -350,13 +350,20 @@ exerciseContainer?.addEventListener("click", (event) => {
       (ex) => String(ex.id || ex.name) === String(id)
     );
     if (item) {
+      logBtn.disabled = true;
       const estimated = estimateCaloriesBurned(item.bodyPart);
-      const result = addExerciseLog(item, estimated, 15);
-      if (result.added) {
-        renderDailySummary(summaryContainer);
-        setStatusMessage(
-          `Logged "${toTitleCase(item.name)}" (-${estimated} kcal, 15 min) to today's summary.`
-        );
+      try {
+        const result = await saveExerciseEntry(item, estimated, 15);
+        if (result.added) {
+          await renderDailySummary(summaryContainer);
+          setStatusMessage(
+            `Logged "${toTitleCase(item.name)}" (-${estimated} kcal, 15 min) to today's summary.`
+          );
+        }
+      } catch (err) {
+        showToast(err.message || "Failed to log exercise.", "warning");
+      } finally {
+        logBtn.disabled = false;
       }
     }
     return;
@@ -391,6 +398,10 @@ if (searchInput) {
 
 document.addEventListener("DOMContentLoaded", () => {
   updateSourceBadge();
+  renderDailySummary(summaryContainer);
+});
+
+window.addEventListener("foodexer:auth-change", () => {
   renderDailySummary(summaryContainer);
 });
 

@@ -1,10 +1,14 @@
-// dailySummaryUI.mjs - Renders the Daily Nutrition & Exercise Summary panel cleanly using safe DOM APIs.
+// dailySummaryUI.mjs - Renders Neon-backed or Guest Daily Summary + optional Guest Migration prompt.
 
 import {
-  getDailySummary,
-  removeFoodLog,
-  removeExerciseLog,
+  clearGuestLogs,
+  deleteLogEntry,
+  getGuestMigrationPayload,
+  loadActiveDailySummary,
+  migrateGuestLogsToAccount,
 } from "./dailyLog.mjs";
+import { getCurrentUser } from "./auth.mjs";
+import { showToast } from "./toast.mjs";
 import { toTitleCase } from "./utils.mjs";
 
 function createStatCard(label, value, unit = "", accentClass = "") {
@@ -42,13 +46,84 @@ function createLogRow(text, onRemove) {
   return li;
 }
 
-export function renderDailySummary(container) {
+function buildMigrationBanner(container) {
+  const user = getCurrentUser();
+  if (!user) {
+    return null;
+  }
+  const { foodCount, exerciseCount } = getGuestMigrationPayload();
+  if (foodCount === 0 && exerciseCount === 0) {
+    return null;
+  }
+
+  const banner = document.createElement("div");
+  banner.className = "migration-banner";
+
+  const msg = document.createElement("p");
+  msg.textContent = `You have ${foodCount} food and ${exerciseCount} exercise guest entries saved in this browser. Import them into your Neon account?`;
+
+  const actions = document.createElement("div");
+  actions.className = "migration-actions";
+
+  const importBtn = document.createElement("button");
+  importBtn.type = "button";
+  importBtn.className = "migration-import-btn";
+  importBtn.textContent = "Import Guest Logs";
+  importBtn.addEventListener("click", async () => {
+    importBtn.disabled = true;
+    try {
+      const res = await migrateGuestLogsToAccount();
+      showToast(
+        `Imported ${res.imported} entries (${res.duplicates} already present).`,
+        "info"
+      );
+      await renderDailySummary(container);
+    } catch (err) {
+      importBtn.disabled = false;
+      showToast(err.message || "Could not import guest logs.", "warning");
+    }
+  });
+
+  const skipBtn = document.createElement("button");
+  skipBtn.type = "button";
+  skipBtn.className = "migration-skip-btn";
+  skipBtn.textContent = "Skip & Keep Account Only";
+  skipBtn.addEventListener("click", async () => {
+    clearGuestLogs();
+    showToast("Skipped guest log import.", "info", 2500);
+    await renderDailySummary(container);
+  });
+
+  actions.appendChild(importBtn);
+  actions.appendChild(skipBtn);
+  banner.appendChild(msg);
+  banner.appendChild(actions);
+  return banner;
+}
+
+export async function renderDailySummary(container) {
   if (!container) {
     return;
   }
 
-  const summary = getDailySummary();
+  let summary;
+  try {
+    summary = await loadActiveDailySummary();
+  } catch (err) {
+    container.textContent = "";
+    const errEl = document.createElement("p");
+    errEl.className = "summary-note";
+    errEl.textContent = err.message || "Unable to load daily summary.";
+    container.appendChild(errEl);
+    return;
+  }
+
   container.textContent = "";
+
+  const migrationBanner = buildMigrationBanner(container);
+  if (migrationBanner) {
+    container.appendChild(migrationBanner);
+  }
 
   const header = document.createElement("div");
   header.className = "summary-header";
@@ -58,7 +133,8 @@ export function renderDailySummary(container) {
 
   const counts = document.createElement("span");
   counts.className = "summary-counts";
-  counts.textContent = `${summary.foodCount} food · ${summary.exerciseCount} exercise`;
+  const storageTag = summary.source === "neon" ? "Neon Account" : "Guest Local";
+  counts.textContent = `${summary.foodCount} food · ${summary.exerciseCount} exercise · ${storageTag}`;
 
   header.appendChild(title);
   header.appendChild(counts);
@@ -113,9 +189,13 @@ export function renderDailySummary(container) {
     summary.foods.forEach((food) => {
       const calText = food.calories !== null ? `${food.calories} kcal` : "Calories N/A";
       list.appendChild(
-        createLogRow(`Food: ${food.title} (${calText})`, () => {
-          removeFoodLog(food.logId, summary.dateKey);
-          renderDailySummary(container);
+        createLogRow(`Food: ${food.title} (${calText})`, async () => {
+          try {
+            await deleteLogEntry("food", food, summary.dateKey);
+            await renderDailySummary(container);
+          } catch (err) {
+            showToast(err.message || "Failed to remove food log.", "warning");
+          }
         })
       );
     });
@@ -124,9 +204,13 @@ export function renderDailySummary(container) {
       list.appendChild(
         createLogRow(
           `Exercise: ${toTitleCase(ex.name)} (-${ex.caloriesBurned} kcal, ${ex.durationMin} min)`,
-          () => {
-            removeExerciseLog(ex.logId, summary.dateKey);
-            renderDailySummary(container);
+          async () => {
+            try {
+              await deleteLogEntry("exercise", ex, summary.dateKey);
+              await renderDailySummary(container);
+            } catch (err) {
+              showToast(err.message || "Failed to remove exercise log.", "warning");
+            }
           }
         )
       );

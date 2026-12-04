@@ -1,7 +1,9 @@
 import { initSettingsDrawer } from "./settings.mjs";
+import { initHeaderAuth } from "./auth.mjs";
 
 document.addEventListener("DOMContentLoaded", () => {
   initSettingsDrawer();
+  initHeaderAuth();
   function hamburgerMenuToggle() {
     const hamburgerBtn = document.querySelector("#menu");
     const navigationList = document.querySelector(".navlinks ul");

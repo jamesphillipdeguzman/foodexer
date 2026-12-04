@@ -125,7 +125,7 @@ img {
   max-width: 1200px;
   width: 100%;
   margin: 0 auto;
-  padding: 0.75rem 1rem;
+  padding: 0.65rem 1rem;
   gap: 0.75rem;
 }
 
@@ -208,19 +208,40 @@ img {
 .navlinks ul li a {
   display: flex;
   align-items: center;
-  min-height: 44px;
-  padding: 0.5rem 0.75rem;
+  min-height: 40px;
+  padding: 0.4rem 0.65rem;
   border-radius: var(--radius-sm);
   text-decoration: none;
   color: var(--accent-color1);
   font-weight: 500;
-  transition: background-color 0.2s ease, color 0.2s ease;
+  border-bottom: 2px solid transparent;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
 }
 
-.navlinks ul li a:hover,
+.navlinks ul li a:hover {
+  background-color: rgba(139, 195, 74, 0.12);
+  color: var(--primary-color1-dark);
+}
+
 .navlinks ul li a[aria-current="page"] {
-  background-color: rgba(139, 195, 74, 0.16);
+  background-color: rgba(139, 195, 74, 0.14);
   color: var(--primary-color1);
+  border-bottom-color: var(--primary-color1);
+}
+
+[data-theme="light"] .navlinks ul li a {
+  color: #0f172a;
+}
+
+[data-theme="light"] .navlinks ul li a:hover {
+  background-color: #f1f5f9;
+  color: #15803d;
+}
+
+[data-theme="light"] .navlinks ul li a[aria-current="page"] {
+  background-color: rgba(21, 128, 61, 0.08);
+  color: #15803d;
+  border-bottom-color: #15803d;
 }
 
 .test-box {
@@ -884,21 +905,198 @@ footer {
 .nav-settings-btn {
   display: inline-flex;
   align-items: center;
-  min-height: 44px;
-  padding: 0.5rem 0.85rem;
+  min-height: 40px;
+  padding: 0.4rem 0.7rem;
   border-radius: var(--radius-sm);
-  border: 1px solid var(--surface-border);
-  background-color: var(--surface-elevated);
+  border: none;
+  background-color: transparent;
   color: var(--accent-color1);
   font-family: var(--body-font);
   font-size: 0.95rem;
   font-weight: 500;
   cursor: pointer;
-  transition: background-color 0.2s ease, border-color 0.2s ease;
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 .nav-settings-btn:hover {
+  background-color: rgba(139, 195, 74, 0.12);
+}
+
+[data-theme="light"] .nav-settings-btn {
+  color: #0f172a;
+}
+
+[data-theme="light"] .nav-settings-btn:hover {
+  background-color: #f1f5f9;
+  color: #15803d;
+}
+
+.nav-account-slot {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.nav-user-pill,
+.nav-guest-pill {
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  background-color: var(--surface-elevated);
+  color: var(--text-muted);
+}
+
+.nav-user-pill {
+  color: var(--badge-cal-text);
+}
+
+.nav-auth-btn {
+  min-height: 36px;
+  padding: 0.3rem 0.65rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--surface-border);
+  background-color: transparent;
+  color: var(--accent-color1);
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.nav-auth-btn:hover {
   border-color: var(--primary-color1);
+}
+
+.nav-signin-link {
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+/* Auth Tabs, Password Visibility & Migration Banner */
+.auth-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  width: 100%;
+  max-width: 340px;
+  gap: 0.35rem;
+  padding: 0.25rem;
+  background-color: var(--surface-card);
+  border: 1px solid var(--surface-border);
+  border-radius: var(--radius-sm);
+}
+
+.auth-tab {
+  min-height: 38px;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-muted);
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.auth-tab.active {
+  background-color: var(--primary-color1-dark);
+  color: #ffffff;
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 340px;
+  gap: 0.75rem;
+  text-align: left;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.form-field label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--accent-color1);
+}
+
+.password-field {
+  display: flex;
+  gap: 0.35rem;
+  align-items: center;
+}
+
+.password-field input {
+  flex: 1;
+}
+
+.toggle-pw-btn {
+  min-height: 44px;
+  padding: 0 0.65rem;
+  border: 1px solid var(--surface-border);
+  border-radius: var(--radius-sm);
+  background-color: var(--surface-card);
+  color: var(--accent-color1);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.auth-error {
+  min-height: 1.1rem;
+  font-size: 0.82rem;
+  color: #f87171;
+}
+
+[data-theme="light"] .auth-error {
+  color: #b91c1c;
+}
+
+.migration-banner {
+  background-color: var(--surface-elevated);
+  border: 1px solid var(--primary-color2);
+  border-radius: var(--radius-sm);
+  padding: 0.85rem 1rem;
+  margin-bottom: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.migration-banner p {
+  font-size: 0.9rem;
+  color: var(--accent-color1);
+}
+
+.migration-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.migration-import-btn {
+  min-height: 36px;
+  padding: 0.35rem 0.85rem;
+  border: none;
+  border-radius: var(--radius-sm);
+  background-color: var(--primary-color2-dark);
+  color: #ffffff;
+  font-weight: 600;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.migration-skip-btn {
+  min-height: 36px;
+  padding: 0.35rem 0.85rem;
+  border: 1px solid var(--surface-border);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  cursor: pointer;
 }
 
 .settings-backdrop {
