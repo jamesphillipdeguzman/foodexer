@@ -18,14 +18,15 @@
   <script>
     (function () {
       try {
-        var t = localStorage.getItem("foodexer_theme");
+        var t = localStorage.getItem("foodexer_theme") || localStorage.getItem("foodexer-theme") || localStorage.getItem("theme");
         if (t !== "light" && t !== "dark") {
           t = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
         }
-        document.documentElement.dataset.theme = t;
-      } catch (e) {
-        document.documentElement.dataset.theme = "dark";
-      }
+        var root = document.documentElement;
+        root.setAttribute("data-theme", t);
+        root.style.colorScheme = t;
+        root.style.backgroundColor = t === "light" ? "#f8fafc" : "#111113";
+      } catch (e) {}
     })();
   </script>
 

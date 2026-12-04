@@ -47,6 +47,18 @@
   --badge-cal-text: #365314;
   --badge-exer-text: #075985;
   --link-accent: #0369a1;
+  color-scheme: light;
+}
+
+:root[data-theme="light"],
+:root[data-theme="light"] body {
+  background-color: #f8fafc;
+  color: #0f172a;
+}
+
+html.theme-ready,
+html.theme-ready body {
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 body.drawer-open {
@@ -306,7 +318,9 @@ h1.sticker {
   width: 100%;
   max-width: 800px;
   aspect-ratio: 2 / 1;
+  min-height: 200px;
   object-fit: cover;
+  background-color: var(--surface-card);
   border-radius: var(--radius-md);
   margin: 1.25rem auto;
 }

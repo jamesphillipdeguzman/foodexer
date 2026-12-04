@@ -27,7 +27,10 @@ export function getTheme() {
 
 export function applyTheme(theme) {
   const normalized = theme === "light" ? "light" : "dark";
-  document.documentElement.dataset.theme = normalized;
+  const root = document.documentElement;
+  root.setAttribute("data-theme", normalized);
+  root.style.colorScheme = normalized;
+  root.style.backgroundColor = normalized === "light" ? "#f8fafc" : "#111113";
   return normalized;
 }
 
@@ -270,6 +273,9 @@ function buildSettingsDrawer() {
 
 export function initSettingsDrawer() {
   applyTheme(getTheme());
+  requestAnimationFrame(() => {
+    document.documentElement.classList.add("theme-ready");
+  });
   buildSettingsDrawer();
 
   const settingsButtons = document.querySelectorAll("[data-open-settings]");
