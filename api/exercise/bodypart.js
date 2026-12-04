@@ -1,7 +1,7 @@
 /** Exercise search proxy: ExerciseDB primary, free-exercise-db keyless fallback. */
 const ALLOWED = new Set(["back","cardio","chest","lower arms","lower legs","neck","shoulders","upper arms","upper legs","waist"]);
 
-function normalizeExercise(item) {
+function normalizeExercise(item, requestedBodyPart) {
   if (!item || typeof item !== "object") return null;
   const name = String(item.name || item.title || "").trim();
   if (!name) return null;
@@ -15,7 +15,7 @@ function normalizeExercise(item) {
   return {
     id: String(item.id ?? name.toLowerCase().replace(/[^a-z0-9]+/g, "-")),
     name,
-    bodyPart: String(item.bodyPart || item.category || ""),
+    bodyPart: String(item.bodyPart || (requestedBodyPart === "cardio" ? "Cardio" : item.category) || ""),
     target: String(item.target || item.targetMuscle || primary[0] || ""),
     equipment: String(item.equipment || ""),
     secondaryMuscles: secondary,
@@ -51,7 +51,7 @@ async function freeExerciseFallback(bodyPart) {
   if (!response.ok) throw new Error(`free-exercise-db returned HTTP ${response.status}`);
   const payload = await response.json();
   if (!Array.isArray(payload)) throw new Error("free-exercise-db returned an unexpected payload.");
-  return payload.filter((item) => matchesBodyPart(item, bodyPart)).map(normalizeExercise).filter(Boolean).slice(0, 12);
+  return payload.filter((item) => matchesBodyPart(item, bodyPart)).map((item) => normalizeExercise(item, bodyPart)).filter(Boolean).slice(0, 12);
 }
 
 export default async function handler(req, res) {
