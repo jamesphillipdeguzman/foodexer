@@ -39,7 +39,9 @@ function getAdminSecret(req) {
 }
 
 function mapDbRowToExercise(row) {
-  const mediaUrls = Array.isArray(row.media_urls) ? row.media_urls : [];
+  const mediaUrls = Array.isArray(row.media_urls)
+    ? row.media_urls.map((u) => String(u || "").trim()).filter(Boolean)
+    : [];
   return {
     id: row.slug,
     slug: row.slug,
@@ -52,6 +54,7 @@ function mapDbRowToExercise(row) {
       : [],
     instructions: Array.isArray(row.instructions) ? row.instructions : [],
     mediaUrls,
+    media_urls: mediaUrls,
     gifUrl: mediaUrls[0] || "",
     level: row.level || null,
     mechanic: row.mechanic || null,
@@ -125,6 +128,7 @@ async function searchWgerFallback(keyword, limit) {
             : [],
           instructions: desc ? [desc] : [],
           mediaUrls,
+          media_urls: mediaUrls,
           gifUrl: mediaUrls[0] || "",
           level: null,
           mechanic: null,
@@ -182,6 +186,7 @@ async function tryRapidApiExercise(bodyPart, q, limit) {
             ? item.instructions
             : [],
           mediaUrls: item.gifUrl ? [item.gifUrl] : [],
+          media_urls: item.gifUrl ? [item.gifUrl] : [],
           gifUrl: item.gifUrl || "",
         };
       })

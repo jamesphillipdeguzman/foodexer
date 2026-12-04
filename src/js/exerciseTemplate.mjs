@@ -15,11 +15,14 @@ function exerciseTemplate(item) {
   const target = escapeHtml(toTitleCase(item.target || "N/A"));
   const equipment = escapeHtml(toTitleCase(item.equipment || "Body Only"));
 
-  const rawMedia = Array.isArray(item.mediaUrls) && item.mediaUrls.length > 0
-    ? item.mediaUrls
-    : item.gifUrl
-      ? [item.gifUrl]
-      : [];
+  const rawMedia =
+    Array.isArray(item.mediaUrls) && item.mediaUrls.length > 0
+      ? item.mediaUrls
+      : Array.isArray(item.media_urls) && item.media_urls.length > 0
+        ? item.media_urls
+        : item.gifUrl
+          ? [item.gifUrl]
+          : [];
 
   const frame0 = escapeHtml(getSafeImageUrl(rawMedia[0], FALLBACK_EXERCISE_IMG));
   const frame1 =

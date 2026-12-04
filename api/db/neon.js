@@ -100,6 +100,7 @@ export function normalizeFreeExerciseItem(
     secondaryMuscles,
     instructions,
     mediaUrls,
+    media_urls: mediaUrls,
     gifUrl: mediaUrls[0] || "",
     level: item.level ? String(item.level).trim() : null,
     mechanic: item.mechanic ? String(item.mechanic).trim() : null,
